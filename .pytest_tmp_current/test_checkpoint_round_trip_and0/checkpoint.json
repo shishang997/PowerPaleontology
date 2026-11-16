@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "fingerprint": "fingerprint",
+  "completed_results": {
+    "0001|doc-1|Claraia|genus": {
+      "status": "success"
+    }
+  },
+  "prompt_response_cache": {
+    "prompt-a": {
+      "geogpt": "fake",
+      "raw_response": "{}"
+    },
+    "prompt-b": {
+      "geogpt": "real",
+      "raw_response": "{}"
+    },
+    "prompt-c": {
+      "geogpt": "fake"
+    }
+  },
+  "human_review_results": [
+    {
+      "target_taxon": "Claraia",
+      "reason": "low_confidence_attribution"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "pdf_path": "D:\\.science\\PowerPaleontology\\data\\1.pdf",
+  "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1",
+  "target_taxon": "Claraia",
+  "embedding_model": "fake-all-minilm",
+  "stored_chunk_count": 45,
+  "extraction": {
+    "record": {
+      "scientific_name": null,
+      "taxon_level": null,
+      "taxonomic_classification": {
+        "superphylum": null,
+        "phylum": null,
+        "subphylum": null,
+        "infraphylum": null,
+        "superclass": null,
+        "class": null,
+        "subclass": null,
+        "infraclass": null,
+        "superorder": null,
+        "order": null,
+        "suborder": null,
+        "infraorder": null,
+        "parvorder": null,
+        "superfamily": null,
+        "family": "Aviculopectinidae",
+        "subfamily": null,
+        "tribe": null,
+        "subtribe": null,
+        "genus": "Claraia",
+        "subgenus": null,
+        "species": null
+      },
+      "synonymy": null,
+      "descriptions": {
+        "type_species": [
+          "Pseudomonotis telleri Bittner, 1899"
+        ],
+        "type_material": null,
+        "type_locality": null,
+        "type_horizon": null,
+        "etymology": null,
+        "material": null,
+        "diagnosis": null,
+        "comparisons": [
+          "In spite of being deformed and fragmented, diagnostic features such as well developed posterior wing, densely set uniform coarse radial striae, and numerous regular concentric ribs are well preserved. The coarse concentric ribs clearly cover umbonal to ventral areas.",
+          "In valves have a distinct and deep byssal sinus (Figure 3.7) and are morphologically similar to the anterior wings of Malayan species from northern Pahang and southern Kelantan, North Malaya, as described by Ichikawa and Yin (1966, pl. 2, fig. 5)."
+        ],
+        "description": null,
+        "remarks": null,
+        "dimensions": null,
+        "occurrence": [
+          "The present species is abundant in very fine-grained sandstone and mudstone of the lower Pa Khom Formation, Son La City, Son La Province (Loc. 275; 21°19′54″N, 103°53′55″E) and shale of the upper Lang Son Formation, Deo Lan area, Lang Son Province (T82; 21°45′32″N, 106°32′41″E)."
+        ],
+        "internal_morphology": null,
+        "shell_microstructure": null,
+        "stratigraphic_and_geographic_range": null
+      }
+    },
+    "evidence": {
+      "record.taxonomic_classification.family": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Family Aviculopectinidae Meek and Hayden, 1964"
+        }
+      ],
+      "record.taxonomic_classification.genus": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Genus Claraia"
+        }
+      ],
+      "record.descriptions.type_species": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Type species.—Pseudomonotis telleri Bittner, 1899"
+        }
+      ],
+      "record.descriptions.comparisons": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Comparisons.—In spite of being deformed and fragmented, diagnostic features such as well developed posterior wing, densely set uniform coarse radial striae, and numerous regular concentric ribs are well preserved. The coarse concentric ribs clearly cover umbonal to ventral areas."
+        },
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Right valves, anterior wings are characterized by a distinct and deep byssal sinus (Figure 3.7) and are morphologically similar to the anterior wings of Malayan species from northern Pahang and southern Kelantan, North Malaya, as described by Ichikawa and Yin (1966, pl. 2, fig. 5)."
+        }
+      ],
+      "record.descriptions.occurrence": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Occurrence.—The present species is abundant in very fine-grained sandstone and mudstone of the lower Pa Khom Formation, Son La City, Son La Province (Loc. 275; 21°19′54″N, 103°53′55″E) and shale of the upper Lang Son Formation, Deo Lan area, Lang Son Province (T82; 21°45′32″N, 106°32′41″E)."
+        }
+      ]
+    }
+  },
+  "evidence_contexts": [
+    {
+      "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+      "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1",
+      "page_no": 1,
+      "block_ids": [
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0061",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0062",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0063",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0064",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0065",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0066",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0067",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0068",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0069",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0070",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0071",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0072",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0073",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0074",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0075",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0076"
+      ],
+      "section": "Claraia intermedia multistriata Ichikawa in Ichikawa and Yin, 1966",
+      "text": "ribs. Right valve slightly convex; anterior wing short but distinct; byssal sinus deep and wide; other characteristics similar to those of left valve.\n\nComparisons.—In spite of being deformed and fragmented, diagnostic features such as well developed posterior wing, densely set uniform coarse radial striae, and numerous regular concentric ribs are well preserved. The coarse concentric ribs clearly cover umbonal to ventral areas. In right valves, anterior wings are characterized by a distinct and deep byssal sinus (Figure 3.7) and are morphologically similar to the anterior wings of Malayan species from northern\n\nPahang and southern Kelantan, North Malaya, as described by Ichikawa and Yin (1966, pl. 2, fig. 5).\n\nOccurrence.—The present species is abundant in very fine-grained sandstone and mudstone of the lower Pa Khom Formation, Son La City, Son La Province (Loc. 275; 21°19′54″N, 103°53′55″E) and shale of the upper Lang Son Formation, Deo Lan area, Lang Son Province (T82; 21°45′32″N, 106°32′41″E).\n\nFamily Aviculopectinidae Meek and Hayden, 1964\nGenus Eumorphotis Bittner, 1901\n\nType species.—Pseudomonotis telleri Bittner, 1899",
+      "metadata": {
+        "section": "Claraia intermedia multistriata Ichikawa in Ichikawa and Yin, 1966",
+        "source_path": "D:\\.science\\PowerPaleontology\\data\\1.pdf",
+        "block_ids": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0061,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0062,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0063,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0064,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0065,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0066,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0067,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0068,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0069,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0070,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0071,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0072,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0073,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0074,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0075,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0076",
+        "page_no": 1,
+        "embedding_model": "all-minilm:l6-v2",
+        "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "pdf_path": "D:\\.science\\PowerPaleontology\\data\\1.pdf",
+  "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1",
+  "target_taxon": "Claraia",
+  "embedding_model": "fake-all-minilm",
+  "stored_chunk_count": 45,
+  "extraction": {
+    "record": {
+      "scientific_name": null,
+      "taxon_level": null,
+      "taxonomic_classification": {
+        "superphylum": null,
+        "phylum": null,
+        "subphylum": null,
+        "infraphylum": null,
+        "superclass": null,
+        "class": null,
+        "subclass": null,
+        "infraclass": null,
+        "superorder": null,
+        "order": null,
+        "suborder": null,
+        "infraorder": null,
+        "parvorder": null,
+        "superfamily": null,
+        "family": "Aviculopectinidae",
+        "subfamily": null,
+        "tribe": null,
+        "subtribe": null,
+        "genus": "Eumorphotis",
+        "subgenus": null,
+        "species": null
+      },
+      "synonymy": null,
+      "descriptions": {
+        "type_species": [
+          "Pseudomonotis telleri Bittner, 1899"
+        ],
+        "type_material": null,
+        "type_locality": null,
+        "type_horizon": null,
+        "etymology": null,
+        "material": null,
+        "diagnosis": null,
+        "comparisons": [
+          "The specimens at hand are referable to Claraia concentrica, though some materials are characterized by much more narrowly interspaced fine regular concentric ribs (Figure 3.2). Similar morphotypes have been reported by Tamura (1968, pl. 11, figs. 8, 12) from North Pahang, Malaya. Some of the Malaya specimens have smooth and ridged fine concentric ribs, with interspaces much wider than the ribs (Figure 3.5)."
+        ],
+        "description": null,
+        "remarks": [
+          "The holotype represents nearly a complete outline with clearly regular concentric ribs on the surface (Yabe, 1928). Tamura (1968) provided a detailed sketch of the species."
+        ],
+        "dimensions": null,
+        "occurrence": [
+          "The present species is abundant in very fine-grained sandstone and mudstone of the lower Pa Khom Formation, Son La City, Son La Province (Loc. 275; 21°19′54″N, 103°53′55″E) and shale of the upper Lang Son Formation, Deo Lan area, Lang Son Province (T82; 21°45′32″N, 106°32′41″E)."
+        ],
+        "internal_morphology": null,
+        "shell_microstructure": null,
+        "stratigraphic_and_geographic_range": null
+      }
+    },
+    "evidence": {
+      "record.taxonomic_classification.family": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Family Aviculopectinidae Meek and Hayden, 1964"
+        }
+      ],
+      "record.taxonomic_classification.genus": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Genus Eumorphotis Bittner, 1901"
+        }
+      ],
+      "record.descriptions.type_species": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "Type species.—Pseudomonotis telleri Bittner, 1899"
+        }
+      ],
+      "record.descriptions.comparisons": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0019",
+          "quote": "The specimens at hand are referable to Claraia concentrica, though some materials are characterized by much more narrowly interspaced fine regular concentric ribs (Figure 3.2). Similar morphotypes have been reported by Tamura (1968, pl. 11, figs. 8, 12) from North Pahang, Malaya. Some of the Malaya specimens have smooth and ridged fine concentric ribs, with interspaces much wider than the ribs (Figure 3.5)."
+        }
+      ],
+      "record.descriptions.remarks": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0019",
+          "quote": "The holotype represents nearly a complete outline with clearly regular concentric ribs on the surface (Yabe, 1928). Tamura (1968) provided a detailed sketch of the species."
+        }
+      ],
+      "record.descriptions.occurrence": [
+        {
+          "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+          "quote": "The present species is abundant in very fine-grained sandstone and mudstone of the lower Pa Khom Formation, Son La City, Son La Province (Loc. 275; 21°19′54″N, 103°53′55″E) and shale of the upper Lang Son Formation, Deo Lan area, Lang Son Province (T82; 21°45′32″N, 106°32′41″E)."
+        }
+      ]
+    }
+  },
+  "evidence_contexts": [
+    {
+      "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0019",
+      "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1",
+      "page_no": 1,
+      "block_ids": [
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0043",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0044",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0045",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0046",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0047",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0048",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0049",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0050",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0051",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0052",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0053",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0054",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0055",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0056",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0057",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0058",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0059"
+      ],
+      "section": "Figures 3.1-3.5",
+      "text": "of occurrence of shell concentration, KMSP-2257. 12a. Left internal mould. 12a'. Rubber cast of left valve. 13. Rubber cast of left valve, KMSP-2258.\n\n![](images/33ad99ec348edcaa1424fac5c0547071d334c452a462d103121959581951b07a.jpg)\nFigure 4. Columnar sections of the Lang Son Formation, showing the stratigraphic occurrences and compositions of bivalve fossils.\n\nRemarks.—The holotype represents nearly a complete outline with clearly regular concentric ribs on the surface (Yabe, 1928). Tamura (1968) provided a detailed sketch of the species.\n\nComparison.—The specimens at hand are referable to Claraia concentrica, though some materials are characterized by much more narrowly interspaced fine regular concentric ribs (Figure 3.2). Similar morphotypes have been reported by Tamura (1968, pl. 11, figs. 8, 12) from North Pahang, Malaya. Some of the Malaya specimens have smooth and ridged fine concentric ribs, with interspaces much wider than the ribs (Figure 3.5).",
+      "metadata": {
+        "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1",
+        "block_ids": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0043,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0044,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0045,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0046,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0047,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0048,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0049,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0050,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0051,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0052,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0053,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0054,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0055,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0056,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0057,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0058,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0059",
+        "page_no": 1,
+        "source_path": "D:\\.science\\PowerPaleontology\\data\\1.pdf",
+        "embedding_model": "all-minilm:l6-v2",
+        "section": "Figures 3.1-3.5"
+      }
+    },
+    {
+      "chunk_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-chunk-0024",
+      "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1",
+      "page_no": 1,
+      "block_ids": [
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0061",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0062",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0063",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0064",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0065",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0066",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0067",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0068",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0069",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0070",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0071",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0072",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0073",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0074",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0075",
+        "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0076"
+      ],
+      "section": "Claraia intermedia multistriata Ichikawa in Ichikawa and Yin, 1966",
+      "text": "ribs. Right valve slightly convex; anterior wing short but distinct; byssal sinus deep and wide; other characteristics similar to those of left valve.\n\nComparisons.—In spite of being deformed and fragmented, diagnostic features such as well developed posterior wing, densely set uniform coarse radial striae, and numerous regular concentric ribs are well preserved. The coarse concentric ribs clearly cover umbonal to ventral areas. In right valves, anterior wings are characterized by a distinct and deep byssal sinus (Figure 3.7) and are morphologically similar to the anterior wings of Malayan species from northern\n\nPahang and southern Kelantan, North Malaya, as described by Ichikawa and Yin (1966, pl. 2, fig. 5).\n\nOccurrence.—The present species is abundant in very fine-grained sandstone and mudstone of the lower Pa Khom Formation, Son La City, Son La Province (Loc. 275; 21°19′54″N, 103°53′55″E) and shale of the upper Lang Son Formation, Deo Lan area, Lang Son Province (T82; 21°45′32″N, 106°32′41″E).\n\nFamily Aviculopectinidae Meek and Hayden, 1964\nGenus Eumorphotis Bittner, 1901\n\nType species.—Pseudomonotis telleri Bittner, 1899",
+      "metadata": {
+        "block_ids": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0061,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0062,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0063,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0064,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0065,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0066,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0067,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0068,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0069,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0070,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0071,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0072,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0073,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0074,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0075,1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1-page-1-block-0076",
+        "page_no": 1,
+        "source_path": "D:\\.science\\PowerPaleontology\\data\\1.pdf",
+        "section": "Claraia intermedia multistriata Ichikawa in Ichikawa and Yin, 1966",
+        "document_id": "1d03007870fe21291b5ac745def7d92ed26e392c4277372502c40a3aebdadeb1",
+        "embedding_model": "all-minilm:l6-v2"
+      }
+    }
+  ]
+}

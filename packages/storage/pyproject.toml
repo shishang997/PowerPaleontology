@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "powerpaleontology-storage"
+version = "0.1.0"
+description = "Storage adapters for PowerPaleontology"
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb>=1.0",
+    "powerpaleontology-core",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
