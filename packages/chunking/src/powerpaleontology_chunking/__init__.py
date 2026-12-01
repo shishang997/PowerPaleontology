@@ -1,11 +1,7 @@
 from .base import Chunker
-from .config import ChunkingConfig
-from .normalizer import normalize_blocks
-from .semantic_block_chunker import SemanticBlockChunker
+from .single_block_chunker import SingleBlockChunker
 
 __all__ = [
     "Chunker",
-    "ChunkingConfig",
-    "SemanticBlockChunker",
-    "normalize_blocks",
+    "SingleBlockChunker",
 ]

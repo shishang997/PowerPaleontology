@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PowerPaleontology：PDF 到信息提取输出简化流程图</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+    body { margin: 0; padding: 24px; background: #f6f7fb; color: #172033; }
+    header { max-width: 1180px; margin: 0 auto 16px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p { margin: 0; color: #556; line-height: 1.6; }
+    .diagram { max-width: 1180px; margin: 0 auto; background: white; padding: 18px; border-radius: 12px; box-shadow: 0 6px 24px #18223312; }
+    .grid { max-width: 1180px; margin: 18px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 6px 24px #18223312; }
+    .card h2 { margin: 0 0 8px; font-size: 17px; }
+    .card h3 { margin: 12px 0 4px; font-size: 13px; color: #576; text-transform: uppercase; }
+    .card p, .card li { font-size: 14px; line-height: 1.65; color: #333f52; margin: 0; }
+    ul { padding-left: 18px; margin: 6px 0 0; }
+    li + li { margin-top: 4px; }
+    code { background: #eef1f7; border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+    .io { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .pill { border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.5; }
+    .input { background: #eef5ff; border: 1px solid #c8dcff; }
+    .output { background: #e8f7ef; border: 1px solid #b6e3c9; }
+    footer { max-width: 1180px; margin: 14px auto 0; color: #667; font-size: 13px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PowerPaleontology：PDF → 信息提取输出</h1>
+    <p>四个模块的简化视图。箭头上的内容是跨模块传递的主要数据类型与格式。</p>
+  </header>
+
+  <main class="diagram">
+    <pre class="mermaid">
+flowchart LR
+    PDF(("PDF"))
+    M1["<b>① parser 解析模块</b><br/>MinerU 远程解析<br/>ParsedDocument → Chunk<br/>SQLite 入库"]
+    M2["<b>② mention / scope 定位模块</b><br/>类群提及识别与去重<br/>chunk 上下文 scope 构建"]
+    M3["<b>③ 混合检索 / 重排模块</b><br/>BM25 + embedding<br/>RRF 融合 + 规则重排"]
+    M4["<b>④ GeoGPT 输入输出模块</b><br/>严格证据 prompt<br/>JSON 解析 / schema 校验<br/>最终报告与 checkpoint"]
+    OUT(("full_extraction.json"))
+
+    PDF --> M1
+    M1 -- "ParsedDocument<br/>list[Chunk]<br/>chunks.sqlite3 / JSON" --> M2
+    M2 -- "list[ChunkMentionRecord]<br/>ChunkScopeIndex" --> M3
+    M3 -- "list[ChunkRetrievalResult]" --> M4
+    M4 -- "TaxonExtraction<br/>JSON report" --> OUT
+    </pre>
+  </main>
+
+  <section class="grid">
+    <article class="card">
+      <h2>① parser 解析模块</h2>
+      <p>PDF 交给 MinerU 远程解析：提交任务、轮询状态、下载结果 ZIP；<code>parse_mineru_zip()</code> 还原成 <code>ParsedDocument</code>，再由 <code>SemanticBlockChunker</code> 转成检索粒度 chunk，并写入 SQLite。</p>
+      <div class="io">
+        <div class="pill input"><b>输入：</b>本地 PDF 文件路径；MinerU API 环境；可选 adapter 配置。</div>
+        <div class="pill output"><b>输出：</b><code>ParsedDocument</code>、<code>list[Chunk]</code>、<code>chunks.sqlite3</code>、<code>ingestion_report.json</code>。</div>
+      </div>
+      <h3>数据类型与格式</h3>
+      <ul>
+        <li><code>ParsedDocument</code>：frozen dataclass，含 <code>document_id</code>、<code>source_path</code>、<code>title</code>、<code>pages</code>、<code>blocks</code>。</li>
+        <li><code>Block</code>：保留 <code>block_id</code>、<code>page_no</code>、<code>text</code>、<code>block_type</code>、<code>section</code>、<code>bbox</code>、<code>metadata</code>。</li>
+        <li><code>Chunk</code>：frozen dataclass，含 <code>chunk_id</code>、<code>document_id</code>、<code>page_no</code>、<code>block_ids</code>、<code>text</code>、<code>section</code>、<code>bbox</code>、<code>page_spans</code>。</li>
+        <li><code>ingestion_report.json</code>：UTF-8 JSON 对象，记录 <code>chunk_count</code>、<code>stored_count</code>、数据库路径、collection 与 chunks 列表。</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>② mention / scope 定位模块</h2>
+      <p><code>discover_taxa.py</code> 用 PBDB 词典和 Latin 名模式扫描 chunk，生成候选类群及其提及证据；<code>build_chunk_mention_index()</code> 把这些提及对齐到当前文档的 chunk；<code>build_chunk_scopes()</code> 用 mention 锚点和上下文窗口生成 target taxon scope。</p>
+      <div class="io">
+        <div class="pill input"><b>输入：</b><code>list[Chunk]</code>、PBDB 字典 CSV、genus/subgenus/species 关系 CSV、<code>discovered_taxa.json</code>、<code>context_chunks</code> 等参数。</div>
+        <div class="pill output"><b>输出：</b><code>discovered_taxa.json</code>、<code>list[ChunkMentionRecord]</code>、<code>ChunkScopeIndex</code>。</div>
+      </div>
+      <h3>数据类型与格式</h3>
+      <ul>
+        <li><code>ChunkMentionRecord</code>：Pydantic model，含 <code>mention_id</code>、<code>document_id</code>、<code>chunk_id</code>、<code>chunk_seq</code>、<code>page_no</code>、<code>section</code>、<code>block_ids</code>、<code>bbox</code>、<code>page_spans</code>、<code>normalized_name</code>、<code>taxon_level</code>、<code>raw_name</code>、<code>source</code>、<code>char_start</code>、<code>char_end</code>、<code>quote</code>。</li>
+        <li><code>ChunkScope</code>：Pydantic model，含 <code>scope_id</code>、<code>target_taxon</code>、<code>taxon_level</code>、<code>chunk_ids</code>、<code>chunk_seq_start/end</code>、<code>anchor_chunk_ids</code>、<code>target_mention_ids</code>、<code>other_taxon_names</code>、<code>char_length</code>、<code>confidence</code>。</li>
+        <li><code>ChunkScopeIndex.scopes_for_target()</code> 按 <code>document_id + target_taxon</code> 大小写不敏感检索 scope。</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>③ 混合检索 / 重排模块</h2>
+      <p>对每个 target taxon 的每个 scope，先构造字段查询和 fallback 查询； lexical 分支做 BM25，semantic 分支用 embedding adapter 计算查询与 chunk 的 cosine 相似度；两路结果用 RRF 融合，再由 <code>ChunkReranker</code> 加权重排。</p>
+      <div class="io">
+        <div class="pill input"><b>输入：</b><code>tuple[ChunkScope, ...]</code>、<code>list[Chunk]</code>、<code>target_taxon</code>、<code>field_top_k</code>、<code>embedding_adapter</code>。</div>
+        <div class="pill output"><b>输出：</b><code>list[ChunkRetrievalResult]</code>，供证据包构建使用。</div>
+      </div>
+      <h3>数据类型与格式</h3>
+      <ul>
+        <li><code>ChunkRetrievalResult</code>：frozen Pydantic model，含 chunk 定位信息、原文、检索分和重排分。</li>
+        <li>关键字段：<code>chunk_id</code>、<code>document_id</code>、<code>page_no</code>、<code>block_ids</code>、<code>section</code>、<code>bbox</code>、<code>page_spans</code>、<code>text</code>、<code>chunk_seq</code>、<code>score</code>、<code>matched_fields</code>、<code>matched_field_keywords</code>、<code>retrieval_source</code>、<code>scope_id</code>、<code>rerank_score</code>。</li>
+        <li>embedding 当前在检索时实时计算；SQLite 主要持久化 chunk 与元数据，不是向量库。</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>④ GeoGPT 输入输出模块</h2>
+      <p>检索结果与 mention/scope 一起构建证据包，截取前 <code>max_evidence_units</code> 条；<code>build_strict_taxon_extraction_prompt()</code> 生成 <code>DIRECT_EVIDENCE</code>、<code>SCOPE_CONTEXT</code>、<code>COMPARISON_EVIDENCE</code>、<code>AMBIGUOUS_CONTEXT</code> 分区和硬约束。GeoGPT 返回 JSON 后，代码解析、修复引用并验证 schema。</p>
+      <div class="io">
+        <div class="pill input"><b>输入：</b><code>list[ChunkRetrievalResult]</code>、<code>list[ChunkMentionRecord]</code>、<code>tuple[ChunkScope, ...]</code>、target taxon、GeoGPT adapter。</div>
+        <div class="pill output"><b>输出：</b><code>dict</code> evidence pack、<code>list[ChunkEvidenceUnit]</code>、plain-text strict prompt、<code>raw_response</code>、<code>TaxonExtraction</code>、checkpoint 与 <code>.full_extraction.json</code>。</div>
+      </div>
+      <h3>数据类型与格式</h3>
+      <ul>
+        <li><code>ChunkEvidenceUnit</code>：Pydantic model，保留 <code>unit_id</code>、原文定位、<code>role</code>、检索/重排分、scope 信息、候选字段与 mention 关联。</li>
+        <li>GeoGPT 输入：UTF-8 plain-text prompt；prompt hash 用 SHA-256 缓存。</li>
+        <li>GeoGPT 输出：JSON object 字符串；解析修复后变成 <code>TaxonExtraction</code>。</li>
+        <li><code>TaxonExtraction</code>：包含 <code>record: SpeciesExtraction</code> 和 <code>evidence: dict[path, tuple[EvidenceCitation, ...]]</code>；非空字段必须带可验证 quote。</li>
+        <li>最终 <code>.full_extraction.json</code>：JSON report，含 results、skipped taxa/extractions、human review、状态计数、bbox 指标和 runtime 元数据。</li>
+      </ul>
+    </article>
+  </section>
+
+  <footer>
+    <strong>模块边界：</strong>
+    <div>① 负责从版面结构到可检索文本；② 负责“类群出现在哪里”；③ 负责“取哪些最相关证据”；④ 负责“把这些证据转成结构化记录并落盘”。</div>
+  </footer>
+
+  <script>mermaid.initialize({ startOnLoad: true, securityLevel: "loose", flowchart: { htmlLabels: true, curve: "basis" } });</script>
+</body>
+</html>

@@ -1,9 +1,0 @@
-{
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
-  "python.terminal.activateEnvironment": true,
-  "python.analysis.extraPaths": [
-    "${workspaceFolder}/packages/core/src",
-    "${workspaceFolder}/packages/mineru_adapter/src",
-    "${workspaceFolder}/packages/chunking/src"
-  ]
-}

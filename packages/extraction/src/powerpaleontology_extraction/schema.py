@@ -251,7 +251,6 @@ class EvidenceCitation(BaseModel):
 
     chunk_id: str
     unit_id: str | None = None
-    sentence_id: str | None = None
     quote: str
 
     @field_validator("chunk_id", "quote")
@@ -263,7 +262,7 @@ class EvidenceCitation(BaseModel):
             raise ValueError("chunk_id and quote must not be empty")
         return value
 
-    @field_validator("unit_id", "sentence_id")
+    @field_validator("unit_id")
     @classmethod
     def normalize_optional_ids(cls, value: str | None) -> str | None:
         """把空 ID 归一化为 null，便于旧输出兼容。"""

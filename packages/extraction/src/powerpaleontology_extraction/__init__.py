@@ -1,19 +1,3 @@
-from .context import (
-    EvidenceContext,
-    build_evidence_contexts,
-    build_retrieval_query,
-    build_retrieval_request,
-)
-from .evidence_selector import (
-    EvidenceUnit,
-    SentenceIndexEntry,
-    TaxonMentionRecord,
-    build_mention_index,
-    build_sentence_index,
-    build_taxon_evidence_pack,
-    parse_evidence_units,
-    serialize_mention_index,
-)
 from .prompt import (
     STRICT_TAXON_EXTRACTION_PROMPT,
     build_strict_taxon_extraction_prompt,
@@ -23,16 +7,40 @@ from .parser import (
     TaxonExtractionParseError,
     parse_taxon_extraction,
 )
-from .sentence_retrieval import (
-    SentenceHybridRetriever,
-    SentenceRetrievalResult,
-    SentenceVectorIndex,
+from .body_region import (
+    MarkdownRegion,
+    select_body_region,
 )
-from .pipeline import (
-    PromptCompleter,
-    run_taxon_extraction,
-    run_taxon_extraction_from_units,
-    build_taxon_extraction_prompt,
+from .taxon_recognition import (
+    RecognitionWarning,
+    SynonymyHistoryItem,
+    TaxonMention,
+    TaxonRecognition,
+    TaxonRecognitionTarget,
+    TaxonRecognitionParseError,
+    build_chunk_classification_prompt,
+    build_formal_taxon_prompt,
+    build_taxon_recognition_prompt,
+    extract_taxon_recognition_json_text,
+    parse_chunk_classification,
+    build_target_review_prompt,
+    parse_target_review,
+    parse_taxon_recognition,
+    serialize_taxon_recognition_chunks,
+)
+from .mention_location import (
+    MentionLocation,
+    locate_mentions,
+)
+from .evidence_retrieval import (
+    DESCRIPTION_LABEL_ALIASES,
+    EvidencePack,
+    ScopeEvidenceRetriever,
+)
+from .taxon_scope import (
+    TaxonScope,
+    TaxonScopeCollection,
+    build_taxon_scopes,
 )
 from .schema import (
     EVIDENCE_FIELD_PATHS,
@@ -49,8 +57,6 @@ from .schema import (
 )
 from .validation import (
     EvidenceValidationError,
-    EvidenceValidationWarning,
-    collect_evidence_validation_warnings,
 )
 
 __all__ = [
@@ -60,35 +66,40 @@ __all__ = [
     "TAXON_LEVELS",
     "EVIDENCE_FIELD_PATHS",
     "STRICT_TAXON_EXTRACTION_PROMPT",
+    "MarkdownRegion",
+    "RecognitionWarning",
     "TaxonExtractionParseError",
-    "EvidenceContext",
-    "EvidenceUnit",
-    "SentenceIndexEntry",
-    "SentenceHybridRetriever",
-    "SentenceRetrievalResult",
-    "SentenceVectorIndex",
-    "TaxonMentionRecord",
+    "TaxonMention",
+    "TaxonRecognition",
+    "TaxonRecognitionTarget",
+    "TaxonRecognitionParseError",
+    "SynonymyHistoryItem",
+    "MentionLocation",
+    "DESCRIPTION_LABEL_ALIASES",
+    "EvidencePack",
+    "ScopeEvidenceRetriever",
+    "TaxonScope",
+    "TaxonScopeCollection",
     "ExtractionRequest",
     "EvidenceCitation",
     "TaxonExtraction",
     "EvidenceValidationError",
-    "EvidenceValidationWarning",
-    "PromptCompleter",
-    "build_evidence_contexts",
-    "build_mention_index",
-    "build_sentence_index",
-    "build_taxon_evidence_pack",
-    "parse_evidence_units",
-    "serialize_mention_index",
-    "build_retrieval_query",
-    "build_retrieval_request",
+    "build_chunk_mention_index",
     "build_strict_taxon_extraction_prompt",
     "format_evidence_units",
     "parse_taxon_extraction",
-    "collect_evidence_validation_warnings",
-    "run_taxon_extraction",
-    "run_taxon_extraction_from_units",
-    "build_taxon_extraction_prompt",
+    "select_body_region",
+    "build_chunk_classification_prompt",
+    "build_formal_taxon_prompt",
+    "build_taxon_recognition_prompt",
+    "extract_taxon_recognition_json_text",
+    "parse_chunk_classification",
+    "build_target_review_prompt",
+    "parse_target_review",
+    "parse_taxon_recognition",
+    "serialize_taxon_recognition_chunks",
+    "locate_mentions",
+    "build_taxon_scopes",
     "SpeciesExtraction",
     "TaxonDescriptions",
     "TaxonomicClassification",

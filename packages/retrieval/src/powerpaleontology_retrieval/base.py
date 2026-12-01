@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from collections.abc import Mapping, Sequence
-from typing import Any, Protocol, runtime_checkable
+from dataclasses import field
+from typing import Any
+
+from powerpaleontology_core import BBox, ChunkPageSpan
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,8 @@ class RetrievalResult:
     distance: float
     embedding_model: str
     metadata: dict[str, Any]
+    bbox: BBox | None = None
+    page_spans: list[ChunkPageSpan] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -42,27 +46,7 @@ class LexicalDocument:
     text: str
     embedding_model: str
     metadata: dict[str, Any]
+    bbox: BBox | None = None
+    page_spans: list[ChunkPageSpan] = field(default_factory=list)
 
 
-@runtime_checkable
-class Retriever(Protocol):
-    """检索层统一接口。"""
-
-    def retrieve(self, request: RetrievalRequest) -> list[RetrievalResult]:
-        """按检索请求返回一组证据 chunk。"""
-
-        ...
-
-
-@runtime_checkable
-class Reranker(Protocol):
-    """将多路召回结果重新排序的统一接口。"""
-
-    def rerank(
-        self,
-        request: RetrievalRequest,
-        candidates_by_source: Mapping[str, Sequence[RetrievalResult]],
-    ) -> list[RetrievalResult]:
-        """合并并重排多路召回结果。"""
-
-        ...

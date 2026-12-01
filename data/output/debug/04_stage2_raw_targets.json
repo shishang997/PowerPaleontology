@@ -1,0 +1,450 @@
+{
+  "raw_targets": [
+    {
+      "verbatim_name": "Neoliothyrina nakremi Bitner sp. nov.",
+      "scientific_name": "Neoliothyrina nakremi",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Neoliothyrina",
+      "scientific_name": "Neoliothyrina",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Terebratulina sp.",
+      "scientific_name": "Terebratulina sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Pliothyrina Roy, 1980",
+      "scientific_name": "Pliothyrina",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Neoliothyrina nakremi Bitner sp. nov.",
+      "scientific_name": "Neoliothyrina nakremi",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Neoliothyrina plana Popiel-Barczyk, 1968",
+      "scientific_name": "Neoliothyrina plana",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Neoliothyrina obesa Davidson, 1852",
+      "scientific_name": "Neoliothyrina obesa",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Neoliothyrina fallax (Lundgren, 1885)",
+      "scientific_name": "Neoliothyrina fallax",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Neoliothyrina fittoni (Hagenow, 1842)",
+      "scientific_name": "Neoliothyrina fittoni",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus Aporrhais Costa, 1778",
+      "scientific_name": "Aporrhais",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Aporrhais cf. gracilis Koenen, 1885",
+      "scientific_name": "Aporrhais cf. gracilis",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Aporrhais gracilis Koenen, 1885",
+      "scientific_name": "Aporrhais gracilis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "A. bowerbankii (Morris, 1852)",
+      "scientific_name": "Aporrhais bowerbankii",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "A. triangulata Gardner, 1884",
+      "scientific_name": "Aporrhais triangulata",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Nassa sp.",
+      "scientific_name": "Nassa sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Globularia isfjordensis (Vonderbank, 1970)",
+      "scientific_name": "Globularia isfjordensis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Ellipsoscapha Stephenson, 1941",
+      "scientific_name": "Ellipsoscapha",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Ellipsoscapha sp.",
+      "scientific_name": "Ellipsoscapha sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Cylichna striatella Shumard, 1861",
+      "scientific_name": "Cylichna striatella",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus Solemya Lamarck, 1818",
+      "scientific_name": "Solemya",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Solemya sp.",
+      "scientific_name": "Solemya",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus ?Nucula Lamarck, 1799",
+      "scientific_name": "?Nucula",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "?Nucula sp.",
+      "scientific_name": "?Nucula",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus ?Malletia Des Moulins, 1832",
+      "scientific_name": "?Malletia",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Malletia chilensis Des Moulins, 1832",
+      "scientific_name": "Malletia chilensis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Malletia sp.",
+      "scientific_name": "Malletia sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Genus Neilonella Dall, 1881",
+      "scientific_name": "Neilonella",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Leda corpulenta Dall, 1881",
+      "scientific_name": "Leda corpulenta",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Neilonella alleni Amano and Jenkins, 2017",
+      "scientific_name": "Neilonella alleni",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus Yoldiella Verrill and Bush, 1897",
+      "scientific_name": "Yoldiella",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Yoldia lucida Lovén, 1896",
+      "scientific_name": "Yoldia lucida",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Yoldiella spitsbergensis Amano sp. nov.",
+      "scientific_name": "Yoldiella spitsbergensis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Yoldiella spitsbergensis Amano sp. nov.",
+      "scientific_name": "Yoldiella spitsbergensis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Yoldiella philippiana (Nyst, 1843)",
+      "scientific_name": "Yoldiella philippiana",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Yoldiella nielsenii Schnetler, 2001",
+      "scientific_name": "Yoldiella nielsenii",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Yoldiella dortea Heinberg, 1989",
+      "scientific_name": "Yoldiella dortea",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "?Mytilus Linnaeus, 1758",
+      "scientific_name": "Mytilus",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "?Mytilus hauniensis (Rosenkrantz, 1920)",
+      "scientific_name": "Mytilus hauniensis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus ?Musculus Röding, 1798",
+      "scientific_name": "Musculus",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "?Musculus sp.",
+      "scientific_name": "Musculus sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Genus Inoperna Conrad, 1875",
+      "scientific_name": "Inoperna",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Inoperna plenicostata (Anderson, 1970) Fig. 10.",
+      "scientific_name": "Inoperna plenicostata",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Inoperna plenicostata",
+      "scientific_name": "I. plenicostata",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus Rhacothyas Åström and Oliver in Åström et al., 2017",
+      "scientific_name": "Rhacothyas",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Rhacothyas spitzbergensis (Anderson, 1970)",
+      "scientific_name": "R. spitzbergensis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Rhacothyas spitzbergensis",
+      "scientific_name": "Rhacothyas spitzbergensis",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "?Pleuromya sp.",
+      "scientific_name": "Pleuromya sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Lyonsia sp. 1",
+      "scientific_name": "Lyonsia sp. 1",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Lyonsia Turton, 1822",
+      "scientific_name": "Lyonsia",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Pleuromya Agassiz, 1842",
+      "scientific_name": "Pleuromya",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Genus ?Arctica Schumacher, 1817",
+      "scientific_name": "Arctica",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Venus islandica Linnaeus, 1767",
+      "scientific_name": "Venus islandica",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "?Arctica sp.",
+      "scientific_name": "Arctica sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "?Arctica sp.",
+      "scientific_name": "Arctica sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Genus ?Tellina Linnaeus, 1758",
+      "scientific_name": "Tellina",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "?Tellina sp.",
+      "scientific_name": "Tellina sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Tellina sp. 1",
+      "scientific_name": "Tellina sp. 1",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Tellina sp. 2",
+      "scientific_name": "Tellina sp. 2",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Macoma sp. 1",
+      "scientific_name": "Macoma sp. 1",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Macoma sp. 2.",
+      "scientific_name": "Macoma sp. 2",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Tellinimera scitula (Meek and Hayden, 1856)",
+      "scientific_name": "Tellinimera scitula",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Tellinimera kauffmani Marincovich, 1993",
+      "scientific_name": "Tellinimera kauffmani",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "?Tellina sp.",
+      "scientific_name": "?Tellina sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Genus Xylophagella Meek, 1864",
+      "scientific_name": "Xylophagella",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Xylophaga elegantula Meek and Hayden, 1858",
+      "scientific_name": "Xylophaga elegantula",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Xylophagella littlei Hryniewicz sp. nov.",
+      "scientific_name": "Xylophagella littlei",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Xylophagella littlei Hryniewicz sp. nov.",
+      "scientific_name": "Xylophagella littlei",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Cyrtodaria aff. rutupiensis (Morris, 1852)",
+      "scientific_name": "Cyrtodaria rutupiensis",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Genus ?Capitulum Gray, 1825",
+      "scientific_name": "?Capitulum",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "?Capitulum lailae (Gripp, 1927)",
+      "scientific_name": "?Capitulum lailae",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus Protomunida Beurlen, 1930",
+      "scientific_name": "Protomunida",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Galathea munidoides Segerberg, 1900",
+      "scientific_name": "Galathea munidoides",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Protomunida munidoides (Segerberg, 1900)",
+      "scientific_name": "Protomunida munidoides",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "?P. pentaspina Beschin, Busulini, and Tessier in Beschin et al., 2016",
+      "scientific_name": "?P. pentaspina",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "P. primaeva (Segerberg, 1900)",
+      "scientific_name": "P. primaeva",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "P. spitzbergica (Gripp, 1927)",
+      "scientific_name": "P. spitzbergica",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Protomunida",
+      "scientific_name": "Protomunida",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Munida primaeva Segerberg, 1900",
+      "scientific_name": "Munida primaeva",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Protomunida spitzbergica (Gripp, 1927)",
+      "scientific_name": "Protomunida spitzbergica",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Galathea spitzbergica n. sp.; Gripp 1927: 33, pl. 7.16,7.17.",
+      "scientific_name": "Galathea spitzbergica",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Protomunida spitzbergica (Gripp, 1927)",
+      "scientific_name": "Protomunida spitzbergica",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Genus Valamunida Klompmaker and Robins nov.",
+      "scientific_name": "Valamunida",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Valamunida haeggi Klompmaker and Robins sp. nov.",
+      "scientific_name": "Valamunida haeggi",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Valamunida Klompmaker and Robins gen. nov.",
+      "scientific_name": "Valamunida",
+      "taxon_level": "genus"
+    },
+    {
+      "verbatim_name": "Valamunida haeggi Klompmaker and Robins sp. nov.",
+      "scientific_name": "Valamunida haeggi",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Teleostei gen. et sp. indet.",
+      "scientific_name": "Teleostei gen. et sp. indet.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Pseudamia heintzi",
+      "scientific_name": "Pseudamia heintzi",
+      "taxon_level": "species"
+    },
+    {
+      "verbatim_name": "Amia sp.",
+      "scientific_name": "Amia sp.",
+      "taxon_level": "open_nomenclature"
+    },
+    {
+      "verbatim_name": "Eutrichiurides",
+      "scientific_name": "Eutrichiurides",
+      "taxon_level": "genus"
+    }
+  ],
+  "raw_target_count": 89
+}

@@ -6,9 +6,7 @@ from .exceptions import (
     EmbeddingInputError,
     EmbeddingModelError,
 )
-from .fake import FakeEmbeddingAdapter
 from .local import OllamaEmbeddingAdapter
-from .remote import OpenAICompatibleEmbeddingAdapter
 
 __all__ = [
     "EmbeddingAdapter",
@@ -17,7 +15,5 @@ __all__ = [
     "EmbeddingError",
     "EmbeddingInputError",
     "EmbeddingModelError",
-    "FakeEmbeddingAdapter",
     "OllamaEmbeddingAdapter",
-    "OpenAICompatibleEmbeddingAdapter",
 ]

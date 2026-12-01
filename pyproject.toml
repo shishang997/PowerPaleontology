@@ -1,10 +1,11 @@
 [tool.pytest.ini_options]
 pythonpath = [
     "packages/core/src",
-    "packages/storage/src",
+    "packages/embedding_adapter/src",
     "packages/retrieval/src",
     "packages/extraction/src",
     "packages/geogpt_adapter/src",
+    "packages/gemini_adapter/src",
     "packages/mineru_adapter/src",
     "packages/chunking/src"
 ]

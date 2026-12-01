@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PowerPaleontology：PDF 到信息提取输出流程图</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+    body { margin: 0; padding: 24px; background: #f7f8fb; color: #172033; }
+    header { max-width: 1280px; margin: 0 auto 18px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { margin: 0; color: #556; line-height: 1.6; }
+    .diagram { max-width: 1280px; margin: 0 auto; background: white; padding: 18px; border-radius: 12px; box-shadow: 0 6px 24px #18223312; }
+    code { background: #eef1f7; border-radius: 4px; padding: 1px 5px; }
+    footer { max-width: 1280px; margin: 14px auto 0; color: #667; font-size: 13px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PowerPaleontology：PDF → 信息提取输出</h1>
+    <p>基于当前代码的实际执行链路。虚线表示失败、跳过或需要人工评审的分支。</p>
+  </header>
+
+  <main class="diagram">
+    <pre class="mermaid">
+flowchart TD
+    A["输入 PDF<br/>scripts/run_pdf_to_chroma.py"] --> B["读取 .env 与命令行参数"]
+    B --> C["MinerUAdapterImpl.from_env()<br/>parse_file(pdf_path)"]
+    C --> D["MinerU 远程解析<br/>提交 PDF → 轮询状态 → 下载 ZIP"]
+    D --> E["parse_mineru_zip()<br/>生成 ParsedDocument"]
+    E --> F["SemanticBlockChunker().chunk_document()<br/>保留 section / block / page / bbox"]
+    F --> G{"是否生成 chunk？"}
+    G -- 否 --> G1["抛出 No chunks were generated<br/>流程终止"]
+    G -- 是 --> H["SqliteChunkStore.upsert_chunks()<br/>写入 chunks.sqlite3"]
+    H --> I["输出 ingestion_report JSON<br/>document_id、chunk_count、bbox 等"]
+
+    I --> J["发现候选类群<br/>scripts/discover_taxa.py"]
+    J --> K["加载 PBDB 字典和<br/>genus/subgenus/species 关系表"]
+    K --> L["从 SQLite 读取目标文档 chunks"]
+    L --> M["词典扫描 + Latin 模式扫描<br/>识别 TaxonMention"]
+    M --> N["按 document_id + 类群名 + 层级去重<br/>生成 discovered_taxa.json"]
+
+    N --> O["启动全量信息抽取<br/>scripts/run_full_document_extraction.py"]
+    O --> P["读取 discovered_taxa.json"]
+    P --> Q["按允许层级 / 指定类群 / limit<br/>筛选待处理 taxon"]
+    Q --> R{"存在待抽取类群？"}
+    R -- 否 --> S["生成空结果报告"]
+    R -- 是 --> T["按 document_id 分组"]
+
+    T --> U["SqliteChunkStore.get_chunks()<br/>读取文档 chunks"]
+    U --> V{"是否有索引 chunk？"}
+    V -- 否 --> W["标记 failure:<br/>no_indexed_chunks"]
+    V -- 是 --> X["build_chunk_mention_index()<br/>关联 discovered mentions 与 chunks"]
+    X --> Y["build_chunk_scopes()<br/>基于 mention 和上下文窗口生成 scope"]
+    Y --> Z["构造 ScopeChunkHybridRetriever<br/>BM25 + 实时 embedding"]
+    Z --> AA["初始化 ChunkReranker"]
+
+    AA --> AB["遍历每个 target taxon"]
+    AB --> AC{"找到 taxon scope？"}
+    AC -- 否 --> AD["标记 failure:<br/>no_taxon_scope"]
+    AC -- 是 --> AE["每个 scope 执行混合检索<br/>field_top_k"]
+    AE --> AF["规则加权 rerank"]
+    AF --> AG["build_chunk_evidence_pack()<br/>DIRECT / SCOPE / COMPARISON / AMBIGUOUS"]
+    AG --> AH["截取前 max_evidence_units<br/>parse_chunk_evidence_units()"]
+    AH --> AI["build_strict_taxon_extraction_prompt()<br/>目标类群 + 编号证据 + 严格规则"]
+    AI --> AJ["构造并发 ExtractionJob<br/>记录 prompt_hash"]
+
+    AJ --> AK{"prompt_hash 缓存命中？"}
+    AK -- 是 --> AL["复用 raw response"]
+    AK -- 否 --> AM["GeoGPTAdapter.complete(prompt)<br/>real 或 fake"]
+    AM --> AN["返回 JSON raw response"]
+    AL --> AO["parse_taxon_extraction()"]
+    AN --> AO
+
+    AO --> AP{"JSON / schema 校验通过？"}
+    AP -- 否 --> AQ["skip_stage:<br/>model_output_validation<br/>写入 human_review_results"]
+    AP -- 是 --> AR["修复 citation 元数据<br/>移除无效证据<br/>为非空字段补证据"]
+    AR --> AS["TaxonExtraction.model_validate()"]
+    AS --> AT["collect_evidence_validation_warnings()"]
+    AT --> AU{"有证据归属警告？"}
+    AU -- 是 --> AV["生成 human_review_entries"]
+    AU -- 否 --> AW["生成 success result"]
+    AV --> AW
+
+    AQ --> AX["写入 checkpoint<br/>.partial.json"]
+    W --> AX
+    AD --> AX
+    AW --> AX
+    AX --> AY["支持 resume：恢复<br/>success / dry_run / skipped / raw cache"]
+
+    AY --> AZ["按任务顺序汇总 results"]
+    AZ --> BA["统计 success / failure / information_status /<br/>evidence bbox 指标"]
+    BA --> BB["write_report()<br/>原子输出 .full_extraction.json"]
+    BB --> BC["控制台输出汇总 JSON"]
+
+    style G1 fill:#ffe7e7,stroke:#d33
+    style S fill:#f3f4f8,stroke:#889
+    style W fill:#ffe7e7,stroke:#d33
+    style AD fill:#ffe7e7,stroke:#d33
+    style AQ fill:#fff4d6,stroke:#d88
+    style AV fill:#fff4d6,stroke:#d88
+    style BB fill:#e6f7ec,stroke:#29864f
+    style BC fill:#e6f7ec,stroke:#29864f
+    </pre>
+  </main>
+
+  <footer>
+    <strong>实现说明：</strong>
+    <div>1. 当前入库脚本 <code>run_pdf_to_chroma.py</code> 将 chunk 持久化到 SQLite，而不是持久化到向量库。</div>
+    <div>2. 抽取阶段的 <code>ScopeChunkHybridRetriever</code> 在检索时用 BM25 与 embedding 计算混合分，embedding 支持 <code>fake</code> 或 <code>ollama</code>。</div>
+    <div>3. <code>checkpoint</code> 在每个并发任务完成后写入，失败中断后可通过 <code>--resume</code> 继续处理。</div>
+  </footer>
+
+  <script>mermaid.initialize({ startOnLoad: true, securityLevel: "loose", flowchart: { htmlLabels: true, curve: "basis" } });</script>
+</body>
+</html>

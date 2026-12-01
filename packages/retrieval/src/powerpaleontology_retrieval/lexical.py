@@ -88,6 +88,8 @@ class BM25LexicalRetriever:
                     distance=0.0,
                     embedding_model=document.embedding_model,
                     metadata=document.metadata,
+                    bbox=document.bbox,
+                    page_spans=list(document.page_spans),
                 )
             )
         return results

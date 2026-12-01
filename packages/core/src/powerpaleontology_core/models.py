@@ -10,7 +10,9 @@
                   └── bbox: BBox        块在页面上的边界框
 
     Chunk                         面向检索的文本单元
-      └── block_ids: list[str]          引用若干 Block，可跨块合并
+      ├── block_ids: list[str]          引用若干 Block，可跨块合并
+      ├── bbox: BBox | None             主页面边界框；跨页时取第一个 page span
+      └── page_spans: list[...]         跨页 provenance，按页保留 bbox
 
 两层职责：
 - Block 忠实记录解析结果，粒度细、保留 block_type / bbox / section 等结构信息；
@@ -37,6 +39,14 @@ class Page:
     page_no: int
     width: float | None = None
     height: float | None = None
+
+
+@dataclass(frozen=True)
+class ChunkPageSpan:
+    """A page-specific region covered by one retrieval chunk."""
+
+    page_no: int
+    bbox: BBox | None = None
 
 
 @dataclass(frozen=True)
@@ -68,3 +78,4 @@ class Chunk:
     text: str
     section: str | None = None
     bbox: BBox | None = None
+    page_spans: list[ChunkPageSpan] = field(default_factory=list)

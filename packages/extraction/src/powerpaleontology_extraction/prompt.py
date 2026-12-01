@@ -1,27 +1,40 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
-from .context import EvidenceContext
-from .evidence_selector import EvidenceUnit
+from .evidence_retrieval import (
+    ChunkEvidenceUnit,
+    EvidencePack,
+    SynonymyHistoryItem,
+)
 from .schema import ExtractionRequest
 
 
-STRICT_TAXON_EXTRACTION_PROMPT = r"""You are a strict paleontological structured-information extractor.
+STRICT_TAXON_EXTRACTION_PROMPT = r"""TARGET_TAXON:
+{{TARGET_TAXON}}
 
-You will receive:
-- TARGET_TAXON: the taxon to extract.
-- DIRECT_EVIDENCE: numbered sentence-level units that mention TARGET_TAXON.
-- SECTION_CONTEXT: numbered paragraph/section units surrounding those mentions.
-- COMPARISON_EVIDENCE: numbered units that explicitly compare TARGET_TAXON with other taxa.
+Use this exact verbatim target for record.scientific_name unless a supplied
+evidence quote shows a different exact spelling for the same target.
 
-TASK
-Extract only information explicitly stated in the three evidence sections for TARGET_TAXON.
-Do not use external knowledge. Do not infer missing values. Do not correct OCR noise unless you are certain from the same source context.
-Return one JSON object only. No Markdown. No explanation.
+DIRECT_EVIDENCE:
+{{DIRECT_EVIDENCE}}
 
-OUTPUT SHAPE
-Return this exact top-level shape:
+SCOPE_CONTEXT:
+{{SCOPE_CONTEXT}}
+
+COMPARISON_EVIDENCE:
+{{COMPARISON_EVIDENCE}}
+
+SYNONYMY_AND_HISTORY:
+{{SYNONYMY_AND_HISTORY}}
+
+OUTPUT_RULES
+Extract only information explicitly stated in the supplied evidence. Do not
+use external knowledge. Do not infer missing values. Do not summarize.
+
+Return exactly this JSON shape. Do not add fields. Do not output Markdown,
+explanations, comments, confidence scores, or extra keys.
 
 {
   "record": {
@@ -74,199 +87,129 @@ Return this exact top-level shape:
       {
         "chunk_id": "string",
         "unit_id": "string",
-        "sentence_id": "string",
         "quote": "string"
       }
     ]
   }
 }
 
-FIELD SEMANTICS
+Field rules:
+1. Use only the supplied evidence.
+2. Every non-null record field must have at least one evidence citation.
+3. quote must be copied verbatim from the cited evidence. Never paraphrase,
+   shorten, translate, or reconstruct it.
+4. COMPARISON_EVIDENCE may be used only for record.descriptions.comparisons or
+   another field that explicitly states a relationship between target taxa.
+5. SYNONYMY_AND_HISTORY may be used only for record.synonymy or an explicit
+   nomenclatural-history field.
+6. SCOPE_CONTEXT may be used only when the evidence clearly belongs to
+   TARGET_TAXON.
+7. Set a field to null when attribution is not clear, the information is
+   absent, or the evidence belongs only to another taxon.
+8. Do not place evidence citations for null fields.
+9. Preserve taxon names, uncertainty markers, abbreviations, author-year text,
+   punctuation, units, and source order.
 
-1. scientific_name
-- `scientific_name` is the exact taxon mention for this record.
-- Preserve the original wording as closely as possible.
-- Keep uncertainty and open-nomenclature markers exactly where they occur, including:
-  - `sp.`
-  - `cf.`
-  - `aff.`
-  - `?`
-  - `sensu`
-  - `s.l.`
-  - `s.s.`
-  - `var.`
-  - `subsp.`
-  - subgenus in parentheses
-  - abbreviated genus names
-  - author and year if they are part of the original taxonomic mention.
-- Do not expand abbreviated genus names unless the expansion is explicitly stated in the same source context.
-- Do not remove uncertainty markers to make the name look cleaner.
-
-Example:
-If the source says:
-    Eumorphotis sp. cf. E. multiformis
-then:
-    scientific_name = "Eumorphotis sp. cf. E. multiformis"
-    taxon_level = "open_nomenclature"
-    taxonomic_classification.genus = "Eumorphotis"
-    taxonomic_classification.species = null
-
-2. taxon_level
-- `taxon_level` records the rank of `scientific_name` itself.
-- Choose exactly one of:
-  - `"genus"`
-  - `"subgenus"`
-  - `"species"`
-  - `"subspecies"`
-  - `"variety"`
-  - `"form"`
-  - `"open_nomenclature"`
-- Use `"open_nomenclature"` when the taxon mention is not a formally named species, subspecies, variety, or form because of markers such as `sp.`, `cf.`, `aff.`, or `?`.
-- Do not infer `taxon_level` from `taxonomic_classification`.
-- `taxon_level` may be null only when `scientific_name` is null.
-
-Examples:
-    "Claraia" -> taxon_level = "genus"
-    "Claraia aurita" -> taxon_level = "species"
-    "Claraia aurita var. gervilliaeformis" -> taxon_level = "variety"
-    "Claraia sp. cf. C. aurita" -> taxon_level = "open_nomenclature"
-
-3. taxonomic_classification
-- Extract only ranks explicitly stated in the source.
-- Do not infer missing ranks from external knowledge.
-- If a rank is not stated, set it to null.
-- Use the JSON key `"class"` for class rank, not `"class_"`.
-- If the source says `Genus Claraia`, set:
-    genus = "Claraia"
-- If the source says `Family Pseudomonotidae Newell, 1938`, set:
-    family = "Pseudomonotidae"
-- Do not include authority or author-year in the rank value unless the source explicitly treats it as part of the taxon name. In most cases, keep only the taxon name in `record` and preserve the authority in evidence.
-
-4. synonymy
-- Extract only explicit synonymy statements from the source.
-- Each synonym should be one separate string in the array.
-- Preserve the source order.
-- Preserve author, year, punctuation, parentheses, abbreviated genus, subgenus, `var.`, `cf.`, `aff.`, `non`, `nec`, and uncertainty markers if they occur in the source.
-- Do not normalize or alphabetize synonyms.
-- Do not include explicit misidentifications or excluded taxa unless the source labels them as synonyms.
-- If there is no explicit synonymy, set `synonymy` to null.
-- Do not use empty arrays as a substitute for null.
-
-5. descriptions
-- Each descriptions field is an array of strings or null.
-- If there is no explicit information for a field, set it to null.
-- Do not use empty arrays as a substitute for null.
-- Each array item should be one sentence, one clause, or one coherent fact from the source.
-- Do not merge several independent facts into one long sentence.
-- Do not summarize. Preserve original wording as closely as possible.
-- Do not translate the source text.
-- If OCR noise exists, preserve the text unless you are certain of the correction.
-
-Field-specific guidance:
-
-- type_species:
-  Extract text only if the source explicitly names a type species.
-
-- type_material:
-  Extract text about holotype, paratype, lectotype, neotype, syntype, figured specimens, or other type material.
-
-- type_locality:
-  Extract the locality of type material only.
-
-- type_horizon:
-  Extract the stratigraphic horizon of type material only.
-
-- etymology:
-  Extract the stated derivation or meaning of the taxon name.
-
-- material:
-  Extract examined specimens, specimen numbers, repositories, and occurrence of the studied material.
-  Do not confuse this with type_material.
-
-- diagnosis:
-  Extract text explicitly presented as diagnosis.
-
-- comparisons:
-  Extract text explicitly comparing the taxon with other taxa.
-
-- description:
-  Extract morphological description that is not specifically diagnosis, type-material information, occurrence, dimensions, internal morphology, or shell microstructure.
-
-- remarks:
-  Extract text explicitly presented as remarks.
-  If a sentence under Remarks is actually a comparison, extract it into comparisons instead.
-
-- dimensions:
-  Extract measurements with units, ranges, and specimen-specific values.
-  Preserve units exactly.
-
-- occurrence:
-  Extract local occurrences, formations, members, beds, localities, sample numbers, coordinates, and stratigraphic levels.
-
-- internal_morphology:
-  Extract explicitly stated internal morphological features.
-
-- shell_microstructure:
-  Extract explicitly stated shell microstructure or ultrastructure.
-
-- stratigraphic_and_geographic_range:
-  Extract broader stratigraphic and geographic ranges, including named zones, stages, provinces, countries, regions, or global distribution statements.
-
-HARD RULES
-1. Use only the provided DIRECT_EVIDENCE, SECTION_CONTEXT, and COMPARISON_EVIDENCE.
-2. Every non-null field in `record` must have at least one matching evidence entry.
-3. Evidence keys must be dotted paths, such as:
-   - `record.scientific_name`
-   - `record.taxon_level`
-   - `record.taxonomic_classification.genus`
-   - `record.synonymy`
-   - `record.descriptions.diagnosis`
-   - `record.descriptions.occurrence`
-4. Each evidence entry must contain:
-   - `chunk_id`: exact chunk id from the evidence unit
-   - `unit_id`: exact unit id from the evidence unit
-   - `sentence_id`: exact sentence id from the evidence unit
-   - `quote`: exact or near-exact source text supporting the value
-5. Do not cite an evidence unit that was not provided.
-6. Prefer DIRECT_EVIDENCE. Use SECTION_CONTEXT for a non-comparison field only if that context explicitly refers to TARGET_TAXON.
-7. Use COMPARISON_EVIDENCE for `record.descriptions.comparisons`. Use it for another field only when the evidence explicitly states that information about TARGET_TAXON.
-8. Do not use information that belongs only to another taxon.
-9. Do not place evidence for null fields in `evidence`.
-10. Do not invent fields.
-11. Do not add confidence scores.
-12. If evidence or attribution is ambiguous, set the field to null.
-13. Return a single valid JSON object only.
-
-INPUT
-
-TARGET_TAXON:
-{{TARGET_TAXON}}
-
-DIRECT_EVIDENCE:
-{{DIRECT_EVIDENCE}}
-
-SECTION_CONTEXT:
-{{SECTION_CONTEXT}}
-
-COMPARISON_EVIDENCE:
-{{COMPARISON_EVIDENCE}}
+Taxon rules:
+1. record.scientific_name preserves the original taxon mention, including
+   markers such as sp., cf., aff., ?, sensu, s.l., s.s., var., subsp.,
+   subgenus in parentheses, abbreviated genus names, and author-year text when
+   present in the source mention.
+2. taxon_level is one of genus, subgenus, species, subspecies, variety, form,
+   or open_nomenclature. Use open_nomenclature for sp., cf., aff., or a
+   comparable open nomenclature marker.
+3. taxonomic_classification contains only ranks explicitly stated in the
+   evidence. Use the JSON key class for the class rank.
+4. synonymy items are explicit synonymy or nomenclatural-history statements
+   from SYNONYMY_AND_HISTORY. Preserve their source order and exact wording.
+5. descriptions arrays contain separate source facts. Do not merge independent
+   facts. Set the field to null when no source text supports it.
 """
 
 
-def format_evidence_units(units: Sequence[EvidenceUnit]) -> str:
-    """把 sentence-level evidence units 格式化为严格 prompt 中的编号证据。"""
+def format_evidence_units(
+    units: Sequence[ChunkEvidenceUnit],
+    *,
+    synonymy_items: Sequence[SynonymyHistoryItem] = (),
+) -> str:
+    """把 evidence pack 的三个检索分区和 synonymy/history 格式化为 prompt。"""
 
     return "\n\n".join(
         (
-            "DIRECT_EVIDENCE:\n" + _format_role_units(units, roles=("direct",)),
-            "SECTION_CONTEXT:\n" + _format_role_units(units, roles=("section_context",)),
-            "COMPARISON_EVIDENCE:\n" + _format_role_units(units, roles=("comparison",)),
+            "DIRECT_EVIDENCE:\n"
+            + _format_role_units(units, roles=("direct",)),
+            "SCOPE_CONTEXT:\n"
+            + _format_role_units(units, roles=("scope_context",)),
+            "COMPARISON_EVIDENCE:\n"
+            + _format_role_units(units, roles=("comparison",)),
+            "SYNONYMY_AND_HISTORY:\n"
+            + _format_synonymy_items(synonymy_items),
+        )
+    )
+
+
+def build_strict_taxon_extraction_prompt(
+    request: ExtractionRequest,
+    *,
+    evidence_pack: EvidencePack | None = None,
+    units: Sequence[ChunkEvidenceUnit] | None = None,
+    synonymy_items: Sequence[SynonymyHistoryItem] = (),
+    target_verbatim_name: str | None = None,
+) -> str:
+    """构造最终抽取 prompt。"""
+
+    if evidence_pack is not None and units is not None:
+        raise ValueError("evidence_pack and units cannot both be provided")
+
+    if evidence_pack is not None:
+        units = (
+            *evidence_pack.direct_evidence,
+            *evidence_pack.scope_context,
+            *evidence_pack.comparison_evidence,
+        )
+        synonymy_items = evidence_pack.synonymy_and_history
+        target_verbatim_name = evidence_pack.target_verbatim_name
+
+    if units is None:
+        units = ()
+    if not request.target_taxon.strip():
+        raise ValueError("target_taxon must not be empty")
+
+    unit_document_ids = {unit.document_id for unit in units}
+    if unit_document_ids - {request.document_id}:
+        raise ValueError("contexts must belong to the requested document_id")
+
+    target_taxon = (
+        target_verbatim_name.strip()
+        if target_verbatim_name is not None and target_verbatim_name.strip()
+        else request.target_taxon
+    )
+    return (
+        STRICT_TAXON_EXTRACTION_PROMPT.replace(
+            "{{TARGET_TAXON}}",
+            target_taxon,
+        )
+        .replace(
+            "{{DIRECT_EVIDENCE}}",
+            _format_role_units(units, roles=("direct",)),
+        )
+        .replace(
+            "{{SCOPE_CONTEXT}}",
+            _format_role_units(units, roles=("scope_context",)),
+        )
+        .replace(
+            "{{COMPARISON_EVIDENCE}}",
+            _format_role_units(units, roles=("comparison",)),
+        )
+        .replace(
+            "{{SYNONYMY_AND_HISTORY}}",
+            _format_synonymy_items(synonymy_items),
         )
     )
 
 
 def _format_role_units(
-    units: Sequence[EvidenceUnit],
+    units: Sequence[Any],
     *,
     roles: tuple[str, ...],
 ) -> str:
@@ -274,41 +217,52 @@ def _format_role_units(
     if not selected:
         return "(no units)"
 
-    sections = [
-        (
-            f"{number}.\n"
-            f"unit_id: {unit.unit_id}\n"
-            f"chunk_id: {unit.chunk_id}\n"
-            f"sentence_id: {unit.sentence_id}\n"
-            f"role: {unit.role}\n"
-            f"section: {unit.section or '(none)'}\n"
-            f"text: {unit.text}"
-        )
-        for number, unit in enumerate(selected, start=1)
-    ]
+    sections = []
+    for number, unit in enumerate(selected, start=1):
+        block_type = getattr(unit, "block_type", "")
+        matched_field = getattr(unit, "matched_field", None)
+        matched_label = getattr(unit, "matched_label", None)
+        retrieval_score = getattr(unit, "retrieval_score", None)
+        fields = [
+            f"{number}.",
+            f"unit_id: {unit.unit_id}",
+            f"chunk_id: {unit.chunk_id}",
+        ]
+        if block_type:
+            fields.append(f"block_type: {block_type}")
+        fields.append(f"page_no: {unit.page_no}")
+        fields.append(f"section: {unit.section or '(none)'}")
+        if matched_field:
+            fields.append(f"matched_field: {matched_field}")
+        if matched_label:
+            fields.append(f"matched_label: {matched_label}")
+        if retrieval_score is not None:
+            fields.append(f"retrieval_score: {retrieval_score}")
+        fields.append(f"text: {unit.text}")
+        sections.append("\n".join(fields))
     return "\n\n".join(sections)
 
 
-def build_strict_taxon_extraction_prompt(
-    request: ExtractionRequest,
-    *,
-    units: Sequence[EvidenceUnit],
+def _format_synonymy_items(
+    items: Sequence[SynonymyHistoryItem],
 ) -> str:
-    """构造严格抽取 prompt。"""
+    if not items:
+        return "(no items)"
 
-    if not request.target_taxon.strip():
-        raise ValueError("target_taxon must not be empty")
-
-    unit_document_ids = {unit.document_id for unit in units}
-    if unit_document_ids - {request.document_id}:
-        raise ValueError("contexts must belong to the requested document_id")
-    if any(unit.role == "ambiguous" for unit in units):
-        raise ValueError("ambiguous evidence units must not be sent to GeoGPT")
-
-    return (
-        STRICT_TAXON_EXTRACTION_PROMPT
-        .replace("{{TARGET_TAXON}}", request.target_taxon)
-        .replace("{{DIRECT_EVIDENCE}}", _format_role_units(units, roles=("direct",)))
-        .replace("{{SECTION_CONTEXT}}", _format_role_units(units, roles=("section_context",)))
-        .replace("{{COMPARISON_EVIDENCE}}", _format_role_units(units, roles=("comparison",)))
-    )
+    sections = []
+    for number, item in enumerate(items, start=1):
+        sections.append(
+            "\n".join(
+                (
+                    f"{number}.",
+                    f"item_id: {item.item_id}",
+                    f"owner_scientific_name: {item.owner_scientific_name}",
+                    f"owner_verbatim_name: {item.owner_verbatim_name}",
+                    f"chunk_id: {item.chunk_id}",
+                    f"char_start: {item.char_start}",
+                    f"char_end: {item.char_end}",
+                    f"text: {item.verbatim_text}",
+                )
+            )
+        )
+    return "\n\n".join(sections)

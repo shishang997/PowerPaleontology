@@ -8,15 +8,14 @@
 # - layout.json    布局信息，后续可以用来提取页码和 bbox
 # - 其他 JSON 文件  模型推理或中间处理结果
 #
-# 第一版 parser 采用比较稳的策略：
+# 当前 parser 采用的策略：
 # 1. 从 zip 中找到 full.md；
 # 2. 读取 Markdown 文本；
 # 3. 按 Markdown 标题和段落切成 Block；
-# 4. 生成一个 ParsedDocument。
+# 4. 读取可选的 layout/middle JSON；
+# 5. 用 layout 文本匹配补齐 page_no 和 bbox。
 #
-# 注意：
-# 这一版暂时不解析 layout.json，所以 page_no 暂时默认为 1。
-# 后续接入 bbox 和真实页码时，可以升级这个文件。
+# 如果 zip 中没有 layout JSON，则保持 page_no=1、bbox=None 的旧行为。
 # =====================================================================
 
 # 启用现代化类型注解。
@@ -25,11 +24,22 @@ from __future__ import annotations
 # io.BytesIO 用于把 bytes 包装成文件对象，交给 zipfile 读取。
 import io
 
+# json 用于读取可选的 layout/middle 结果。
+import json
+
 # re 用于识别 Markdown 标题、列表、表格等结构。
 import re
 
 # zipfile 用于读取 MinerU 返回的结果压缩包。
 import zipfile
+
+# dataclasses.replace 用于保留 metadata 之外的字段。
+# difflib.SequenceMatcher 用于 Markdown 与 layout 文本的模糊匹配。
+from dataclasses import dataclass, replace
+from difflib import SequenceMatcher
+
+# typing.Any 用于兼容不同 MinerU 版本的 JSON 结构。
+from typing import Any
 
 # pathlib.Path 用于表示本地 PDF 路径。
 from pathlib import Path
@@ -37,7 +47,7 @@ from pathlib import Path
 # 导入项目核心模型。
 # ParsedDocument 是全项目统一的文档模型。
 # Page 和 Block 是 ParsedDocument 内部使用的结构。
-from powerpaleontology_core import Block, Page, ParsedDocument
+from powerpaleontology_core import BBox, Block, Page, ParsedDocument
 
 # 导入 MinerU Adapter 自己的异常类型。
 # parser 遇到 zip 损坏、full.md 缺失、内容为空时抛出 MinerUResultError。
@@ -65,6 +75,39 @@ _LIST_PATTERN = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 # 匹配 Markdown 表格行，例如：
 # | column | value |
 _TABLE_PATTERN = re.compile(r"^\s*\|")
+
+# 常见 MinerU layout/middle 文件后缀。
+_LAYOUT_MEMBER_SUFFIXES = (
+    "layout.json",
+    "middle.json",
+)
+
+# layout JSON 中可能出现的页码字段。
+_PAGE_NUMBER_KEYS = ("page_no", "page_number", "page")
+_PAGE_INDEX_KEYS = ("page_idx", "page_index")
+
+# layout JSON 中可能出现的文本字段。
+_TEXT_KEYS = (
+    "text",
+    "content",
+    "markdown",
+    "html",
+    "title",
+    "caption",
+)
+
+# layout JSON 中可能出现的 bbox 字段。
+_BBOX_KEYS = ("bbox", "box", "region", "region_bbox")
+
+
+@dataclass(frozen=True)
+class _LayoutCandidate:
+    """A text/geometry unit extracted from a MinerU layout JSON file."""
+
+    page_no: int
+    bbox: BBox
+    normalized_text: str
+    order: int
 
 
 # ---------------------------------------------------------------------
@@ -126,6 +169,10 @@ def parse_mineru_zip(
             # 读取 full.md 的原始二进制内容。
             markdown_bytes = zip_file.read(markdown_member)
 
+            # layout JSON 是可选的。不同 MinerU 版本可能缺少该文件，
+            # 或者使用 layout.json / middle.json 等不同命名。
+            layout_payloads = _read_layout_payloads(zip_file)
+
     except zipfile.BadZipFile as error:
         # MinerU 返回的内容不是合法 zip 文件。
         # 这里包装成项目统一异常，避免上层直接依赖 zipfile 异常。
@@ -146,6 +193,7 @@ def parse_mineru_zip(
         source_path=source_path,
         title=title,
         source_member=markdown_member,
+        layout_payloads=layout_payloads,
     )
 
 
@@ -161,6 +209,7 @@ def parse_mineru_markdown(
     source_path: str | Path | None = None,
     title: str | None = None,
     source_member: str = "full.md",
+    layout_payloads: list[tuple[str, Any]] | None = None,
 ) -> ParsedDocument:
     """把 MinerU 输出的 Markdown 解析成 ParsedDocument。
 
@@ -209,22 +258,25 @@ def parse_mineru_markdown(
     if not blocks:
         raise MinerUResultError("MinerU Markdown result does not contain usable blocks")
 
+    # 如果 zip 中携带 layout JSON，就在这里补齐页码、bbox 和页面尺寸。
+    layout_index = _LayoutIndex.from_payloads(layout_payloads or [])
+    blocks = _attach_layout_geometry(
+        blocks=blocks,
+        layout_index=layout_index,
+    )
+
     # 如果调用方没有传标题，就尝试从 Block 中推断标题。
     inferred_title = title if title is not None else _infer_title(blocks)
 
-    # 第一版暂时只创建一个逻辑 Page。
-    #
-    # 原因：
-    # full.md 本身没有稳定携带页码信息。
-    # 后续如果要精确页码和 bbox，需要解析 layout.json 或 middle.json。
-    #
-    # 当前策略：
-    # page_no = 1，表示“MinerU Markdown 的整体文本块”。
-    page = Page(
-        page_no=1,
-        width=None,
-        height=None,
-    )
+    # 优先使用 layout JSON 中的页面尺寸；没有时保持旧逻辑的一个逻辑 Page。
+    pages = layout_index.pages
+    if not pages:
+        page = Page(
+            page_no=1,
+            width=None,
+            height=None,
+        )
+        pages = [page]
 
     # ParsedDocument.source_path 是字符串类型。
     # 这里把 Path 或 URL 统一转成字符串。
@@ -235,7 +287,7 @@ def parse_mineru_markdown(
         document_id=document_id,
         source_path=normalized_source_path,
         title=inferred_title,
-        pages=[page],
+        pages=pages,
         blocks=blocks,
     )
 
@@ -296,6 +348,332 @@ def _find_markdown_member(zip_member_names: list[str]) -> str:
         candidates,
         key=lambda name: (name.count("/"), len(name), name),
     )[0]
+
+
+def _read_layout_payloads(zip_file: zipfile.ZipFile) -> list[tuple[str, Any]]:
+    """读取 zip 中可用的 layout/middle JSON，无效文件会被安全忽略。"""
+
+    payloads: list[tuple[str, Any]] = []
+
+    for member_name in _find_layout_members(zip_file.namelist()):
+        try:
+            payload = json.loads(zip_file.read(member_name).decode("utf-8-sig"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+
+        payloads.append((member_name, payload))
+
+    return payloads
+
+
+def _find_layout_members(zip_member_names: list[str]) -> list[str]:
+    """查找 layout JSON 候选；根目录和 layout.json 优先。"""
+
+    candidates: list[str] = []
+
+    for member_name in zip_member_names:
+        normalized_name = member_name.replace("\\", "/").lstrip("/")
+
+        if any(normalized_name.endswith(suffix) for suffix in _LAYOUT_MEMBER_SUFFIXES):
+            candidates.append(normalized_name)
+
+    return sorted(
+        candidates,
+        key=lambda name: (
+            not name.endswith("layout.json"),
+            name.count("/"),
+            len(name),
+            name,
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class _LayoutIndex:
+    """Normalized geometry candidates used to enrich Markdown blocks."""
+
+    candidates: list[_LayoutCandidate]
+    pages: list[Page]
+
+    @classmethod
+    def from_payloads(cls, payloads: list[tuple[str, Any]]) -> "_LayoutIndex":
+        """Extract candidates from one or more JSON payloads."""
+
+        candidates: list[_LayoutCandidate] = []
+        pages: dict[int, Page] = {}
+        order = 0
+
+        for _, payload in payloads:
+            payload_candidates, payload_pages = _extract_layout(payload)
+            candidates.extend(payload_candidates)
+
+            for page in payload_pages:
+                existing = pages.get(page.page_no)
+                if existing is None:
+                    pages[page.page_no] = page
+                elif (page.width is not None and existing.width is None) or (
+                    page.height is not None and existing.height is None
+                ):
+                    pages[page.page_no] = Page(
+                        page_no=page.page_no,
+                        width=page.width if page.width is not None else existing.width,
+                        height=page.height if page.height is not None else existing.height,
+                    )
+
+            order += len(payload_candidates)
+
+        candidates.sort(key=lambda item: (item.page_no, item.order))
+        return cls(
+            candidates=candidates,
+            pages=sorted(pages.values(), key=lambda page: page.page_no),
+        )
+
+    def match(self, text: str) -> tuple[_LayoutCandidate, float] | None:
+        """Find the best layout candidate for a Markdown block."""
+
+        normalized_text = _normalize_layout_text(text)
+        if not normalized_text:
+            return None
+
+        best: tuple[_LayoutCandidate, float] | None = None
+
+        for candidate in self.candidates:
+            candidate_text = candidate.normalized_text
+            if normalized_text == candidate_text:
+                score = 1.0
+            elif normalized_text in candidate_text:
+                score = 0.92
+            elif candidate_text in normalized_text:
+                score = 0.88
+            else:
+                score = SequenceMatcher(
+                    None,
+                    normalized_text,
+                    candidate_text,
+                ).ratio()
+
+            if score < 0.78:
+                continue
+
+            if best is None or score > best[1]:
+                best = (candidate, score)
+
+        return best
+
+
+def _extract_layout(payload: Any) -> tuple[list[_LayoutCandidate], list[Page]]:
+    """Extract geometry candidates and page dimensions from arbitrary layout JSON."""
+
+    candidates: list[_LayoutCandidate] = []
+    pages: dict[int, Page] = {}
+    order = 0
+
+    def visit(node: Any, *, page_no: int | None) -> None:
+        nonlocal order
+
+        if isinstance(node, list):
+            for item in node:
+                visit(item, page_no=page_no)
+            return
+
+        if not isinstance(node, dict):
+            return
+
+        current_page_no = _page_number_from_dict(node) or page_no
+        page = _page_from_dict(node, current_page_no)
+        if page is not None and page.page_no not in pages:
+            pages[page.page_no] = page
+
+        bbox = _bbox_from_dict(node)
+        if bbox is not None:
+            text = _text_from_dict(node)
+            normalized_text = _normalize_layout_text(text)
+
+            if normalized_text:
+                candidates.append(
+                    _LayoutCandidate(
+                        page_no=current_page_no or 1,
+                        bbox=bbox,
+                        normalized_text=normalized_text,
+                        order=order,
+                    )
+                )
+                order += 1
+
+        for value in node.values():
+            if isinstance(value, (dict, list)):
+                visit(value, page_no=current_page_no)
+
+    visit(payload, page_no=None)
+    return candidates, list(pages.values())
+
+
+def _page_number_from_dict(node: dict[str, Any]) -> int | None:
+    """Read an explicit one-based page number, preferring page_no/page_number."""
+
+    for key in _PAGE_NUMBER_KEYS:
+        value = node.get(key)
+        if isinstance(value, int) and value > 0:
+            return value
+
+    for key in _PAGE_INDEX_KEYS:
+        value = node.get(key)
+        if isinstance(value, int) and value >= 0:
+            return value + 1
+
+    return None
+
+
+def _page_from_dict(node: dict[str, Any], page_no: int | None) -> Page | None:
+    """Read page dimensions when they appear on a page-level object."""
+
+    if page_no is None:
+        return None
+
+    width = _positive_number(node.get("width"))
+    height = _positive_number(node.get("height"))
+
+    if width is None or height is None:
+        page_size = node.get("page_size")
+        if isinstance(page_size, dict):
+            width = width or _positive_number(page_size.get("width"))
+            height = height or _positive_number(page_size.get("height"))
+        elif isinstance(page_size, list) and len(page_size) >= 2:
+            width = width or _positive_number(page_size[0])
+            height = height or _positive_number(page_size[1])
+
+    if width is None or height is None:
+        return None
+
+    return Page(page_no=page_no, width=width, height=height)
+
+
+def _bbox_from_dict(node: dict[str, Any]) -> BBox | None:
+    """Normalize common MinerU bbox representations."""
+
+    for key in _BBOX_KEYS:
+        raw_bbox = node.get(key)
+        if not isinstance(raw_bbox, (list, tuple, dict)):
+            continue
+
+        if isinstance(raw_bbox, dict):
+            x0 = _finite_number(raw_bbox.get("x0"))
+            y0 = _finite_number(raw_bbox.get("y0"))
+            x1 = _finite_number(raw_bbox.get("x1"))
+            y1 = _finite_number(raw_bbox.get("y1"))
+        elif len(raw_bbox) >= 4:
+            x0 = _finite_number(raw_bbox[0])
+            y0 = _finite_number(raw_bbox[1])
+            x1 = _finite_number(raw_bbox[2])
+            y1 = _finite_number(raw_bbox[3])
+        else:
+            continue
+
+        if None in (x0, y0, x1, y1):
+            continue
+
+        assert x0 is not None
+        assert y0 is not None
+        assert x1 is not None
+        assert y1 is not None
+
+        if x1 < x0 or y1 < y0:
+            continue
+
+        return BBox(x0=x0, y0=y0, x1=x1, y1=y1)
+
+    return None
+
+
+def _text_from_dict(node: dict[str, Any]) -> str:
+    """Collect scalar text from a layout node and its nested spans/lines."""
+
+    pieces: list[str] = []
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key in _TEXT_KEYS and isinstance(child, str):
+                    pieces.append(child)
+                elif isinstance(child, (dict, list)):
+                    visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(node)
+    return "\n".join(piece.strip() for piece in pieces if piece.strip())
+
+
+def _normalize_layout_text(value: str) -> str:
+    """Normalize Markdown/layout text for provenance matching."""
+
+    text = value.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"[#*_`>|~]+", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip().casefold()
+
+
+def _positive_number(value: Any) -> float | None:
+    number = _finite_number(value)
+    return number if number is not None and number > 0 else None
+
+
+def _finite_number(value: Any) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    return None
+
+
+def _attach_layout_geometry(
+    *,
+    blocks: list[Block],
+    layout_index: _LayoutIndex,
+) -> list[Block]:
+    """Attach page_no/bbox to Markdown blocks using layout JSON evidence."""
+
+    if not layout_index.candidates:
+        return blocks
+
+    enriched_blocks: list[Block] = []
+
+    for block in blocks:
+        match = layout_index.match(block.text)
+        if match is None:
+            enriched_blocks.append(block)
+            continue
+
+        candidate, score = match
+        metadata = dict(block.metadata)
+        metadata.update(
+            {
+                "bbox_source": "mineru_layout_json",
+                "layout_match_score": round(score, 6),
+                "layout_page_no": candidate.page_no,
+            }
+        )
+        enriched_blocks.append(
+            replace(
+                block,
+                page_no=candidate.page_no,
+                bbox=candidate.bbox,
+                block_id=_replace_page_in_block_id(block.block_id, candidate.page_no),
+                metadata=metadata,
+            )
+        )
+
+    return enriched_blocks
+
+
+def _replace_page_in_block_id(block_id: str, page_no: int) -> str:
+    """Keep block IDs aligned with the resolved page number."""
+
+    return re.sub(r"-page-\d+-block-", f"-page-{page_no}-block-", block_id)
 
 
 # ---------------------------------------------------------------------

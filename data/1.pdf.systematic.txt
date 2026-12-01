@@ -1,0 +1,376 @@
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+ern part of the basin, and it is 5 to 220 m thick in the
+Tua Chua Highland, Lai Chau Province.
+In this study we collected bivalve fossils from vari-
+ous stratigraphic levels. In the upper Hua Tat Forma-
+tion, Eumorphotis sp. cf. E. multiformis, is rarely
+found in mudstone at the Co Noi type section (Figures
+3–5). In the lower Pa Khom Formation, Son La City,
+mudstone and very ﬁne-grained sandstone yield gas-
+tropods, brachiopods and abundant epifaunal bivalves
+such as Claraia intermedia multistriata, Claraia sp., and
+Lopha sp. (Figures 3, 5). At the Co Noi type section,
+concentrations of thin shells (2–10 mm in bed thick-
+ness) are found in the lower and middle Pa Khom For-
+mation. These shell concentrations are composed of
+poorly preserved small shells of Claraia sp. and Eu-
+morphotis sp.
+Lang Son Formation in the An Chau Basin
+The Lower Triassic Lang Son Formation crops
+out in the Lang Son Province, eastern North Vietnam
+(Figure 1). The Lang Son Formation is about 200 m
+thick at the Con Sang type section and consists of
+sandstone, mudstone and calcareous mudstone. This
+formation unconformably overlies the Upper Permian
+Dong Dang Formation (Figure 2B) and is conform-
+ably overlain by limestone of the Lower Triassic (Ole-
+nekian) Bac Thuy Formation in Lang Son City (Thang,
+1989). At the Con Sang type section, the Lang Son
+Formation is unconformably overlain by conglomer-
+ate and volcanic rocks of the Middle Triassic (Ani-
+sian) Khon Lang Formation (Dang and Nguyen, 2000).
+Vu Khuc (1984) and Vu Khuc et al. (1965, 1991)
+described many Induan molluscan fossils in the Lang
+Son Formation, including Claraia clarai, C. aurita, C.
+intermedia, C. stachei, C. wangi, C. vietnamica, C. ki-
+parisovae, C. aurita var. gervilliformis, C. radialis, and
+C. kiparisovae var. brevis (bivalves), Glyptophiceras
+langsonense and Koninckites sp. (ammonoids). The
+overlying Bac Thuy Formation yields abundant Ole-
+nekian ammonoids, including Meekoceras cf. yukian-
+gense, Meekoceras sp., Flemingites sp. aff. F. ﬂemingia-
+nus, Owenites carinatus, and Ussuria lenticularis (Vu
+Khuc, 1984), and contains Olenekian conodonts Neo-
+spathodus dieneri, N. homeri, N. waageni, and N. trian-
+gularis (Thang, 1989).
+In Lang Son City, Lang Son Province, the upper
+Lang Song Formation is dominated by sandstone in-
+tercalated with mudstone beds, and yields abundant
+Claraia concentrica and C. aurita (Figure 3). In the
+Deo Lan area in central Lang Son Province, the upper
+Lang Song Formation is mainly composed of mud-
+stone that contains Claraia concentrica, C. aurita, and
+C. intermedia multistriata (Figures 3, 4). Dang and
+Nguyen (2000) reported Glyptophiceras sp. (ammo-
+noid), Claraia stachei, and C. aurita (bivalves) in the
+lower and middle Lang Son Formation from the Deo
+Lan area.
+Systematic paleontology
+Repository.—Faculty of Science, Kumamoto Uni-
+versity (KMSP). Faculty of Education, Kumamoto
+University (KE).
+Order Pterioida Newell, 1965
+Family Pseudomonotidae Newell, 1938
+Genus Claraia Bittner, 1901
+Type species.—Posidonomya clarae Emmrich, 1844
+Remarks.—Ichikawa (1958) gave detailed revised
+diagnosis and descriptions of Claraia.
+Occurrence and age.—The distribution of Claraia in
+Southeast Asia was compiled by Tamura (1968). Sub-
+sequent to this, abundant Claraia have been found at
+many other points in Asia (Nakazawa, 1977, 1981a;
+Chen et al., 1988; Chonglakmani and Grant-Mackie,
+1993; Vu Khuc and Dang, 1998; Chen and Komatsu,
+2001, 2002; Dang, 1998; Dang et al., 2004). In general,
+Claraia is regarded as a cosmopolitan species.
+Claraia concentrica (Yabe, 1928)
+Figures 3.1–3.5
+Pseudomonotis (Aviculopecten) griesbachi Bittner. Mansuy, 1908,
+p. 62, pl. 16, ﬁgs. 4–5.
+Pseudomonotis (Claraia) griesbachi var. concentrica Yabe, 1928,
+p. 22–24, pl. 6, ﬁg. 4; Hsu, 1937, p. 310, pl. 4, ﬁg. 6; Chen, 1950,
+p. 89, pl. 1, ﬁg. 9.
+Pseudomonotis (Claraia) wangi Patte. Hsu, 1937, p. 312, pl. 1, ﬁg. 6.
+Claraia aurita var. gervilliformis Vu Khuc et al., 1965, p. 23, pl. 1,
+ﬁg. 11.
+Claraia vietnamica Vu Khuc et al., 1965, p. 24, 57, pl. 1, ﬁgs. 12–16.
+Claraia kiparisovae Vu Khuc et al., 1965, p. 24, 57, pl. 1, ﬁgs. 17, 18,
+pl. 2, ﬁgs. 1, 2.
+Claraia kiparisovae var. brevis Vu Khuc et al., 1965, p. 24, 57, pl. 2,
+ﬁgs. 3, 4.
+Claraia griesbachi concentrica Yabe. Tamura, 1968, p. 80–81, pl. 11,
+ﬁgs. 1–14.
+Claraia concentrica Yabe. Chen et al., 1974, p. 328, pl. 173, ﬁgs. 12,
+13; Nakazawa, 1977, p. 201, pl. 3, ﬁgs. 9–11; Nakazawa, 1981a,
+p. 108–109, pl. 10, ﬁgs. 14–16.
+Claraia concentrica (Yabe). Chen et al., 1988, pl. 1, ﬁgs. 2, 5.
+Materials.—Holotype is a left valve collected at
+Tieh-shi-kou, Hsing-fen-hsien, Jiangxi Province, China
+(Yabe, 1928). In the Lang Son Formation, we collected
+blocks of shell concentrations dominated by Claraia
+concentrica (KMSP-2250; Figure 3.1). Left and right
+valves are shown (KMSP-2251; Figure 3.2).
+137
+Lower Triassic bivalves from Vietnam
+
+Figure 3.
+Lower Triassic bivalves. X1.0. KMSP ¼ Registry number of Faculty of Science, Kumamoto University. KE ¼ Registry
+number of Faculty of Education, Kumamoto University. 1–5. Claraia concentrica. 1. Modes of occurrence of shell concentration, KMSP-
+2250, Lang Son Formation, Lang Son City, Lang Son Province (T02; 2151030 00N, 10644 02800E). 2. Left and right valves, KMSP-2251, Lang
+Son Formation, Con Sang, Lang Son province (T2024; 2145051 00N, 10638 03700E). 3. Holotype of Claraia vietnamica, No. 54g-1, Right
+valve, Lang Son Formation, Deo Sai Ho, Lang Son province. 4. Holotype of Claraia aurita var. gervilliaeformis, No. 54g-3, left valve,
+Deo Sai Ho, Lang Son province. 5. Mode of occurrence of shell concentration, rubber cast, KE1152 (Tamura, 1968, pl. 11, ﬁg. 14), North
+Pahang, Malaya. 6–10. Claraia intermedia multistriata. 6. Rubber cast of left valve, KE1157 (Tamura, 1968, pl. 11, ﬁg. 17), North Pahang,
+Malaya. 7. Right valve, top parts of Lang Son Formation, Deo Lan, Lang Son province (T82; 2145032 00N, 10632 04100E). 8. Rubber cast of
+left valve, top parts of Lang Son Formation, Deo Lan, Lang Son province (T82; 2145 03200N, 10632 04100E). 9. Rubber cast of left valve,
+KMSP-2254, lower parts of Pa Khom Formation, Son La city, Son La province (Loc. 275; 2119 05400N, 10353055 00E). 10. Rubber cast of
+right valve, KMSP-2255, lower parts of Pa Khom Formation, Son La city, Song La province (Loc. 275; 2119054 00N, 10353 05500E). 11–13.
+Eumorphotis sp. cf. E. multiformis, upper parts of Hua Tat Formation, Co Noi, Son La Province (T1743; 2108053 00N, 10411051 00E). 11.
+Rubber cast of left valve, KMSP-2256. 12. Modes of occurrence of shell concentration, KMSP-2257. 12a. Left internal mould. 12a 0. Rubber
+cast of left valve. 13. Rubber cast of left valve, KMSP-2258.
+138
+Toshifumi Komatsu and Dang Tran Huyen
+
+Remarks.—The holotype represents nearly a com-
+plete outline with clearly regular concentric ribs on
+the surface (Yabe, 1928). Tamura (1968) provided a
+detailed sketch of the species.
+Comparison.—The specimens at hand are referable
+to Claraia concentrica, though some materials are
+characterized by much more narrowly interspaced ﬁne
+regular concentric ribs (Figure 3.2). Similar morpho-
+types have been reported by Tamura (1968, pl. 11,
+ﬁgs. 8, 12) from North Pahang, Malaya. Some of the
+Malaya specimens have smooth and ridged ﬁne con-
+centric ribs, with interspaces much wider than the ribs
+(Figure 3.5).
+Mansuy (1908) reported Pseudomonotis griesbachi
+Bittner (¼ Claraia concentrica) from the Lower Trias-
+sic deposits in Dang-quan, Tonkin; these deposits
+are probably correlatable with the Lang Son Forma-
+tion in Lang Son Province, North Vietnam. Vu Khuc
+et al. (1965) described C. vietnamica, C. kiparisovae,
+C. aurita var. gervilliformis, and C. kiparisovae var.
+brevis from the Lang Son Formation, Deo Sai Ho
+area, Lang Son Province. However, C. vietnamica, C.
+kiparisovae, C. aurita var. gervilliformis, and C. kipar-
+isovae var. brevis are sometimes strongly deformed,
+because the fossil-bearing strata are complexly faulted
+and folded (Figures 3.3–3.4). These materials are
+characterized by wide or narrow interspaced ﬁne reg-
+ular concentric ribs, although the shell outlines are
+variable in shape. For example, the shape of C. vietna-
+mica is a vertically elongate oval (Figure 3.3), and C.
+kiparisovae and C. kiparisovae var. brevis are laterally
+elongate oval in shape. These deformed materials are
+probably related to C. concentrica.
+Claraia concentrica is abundant in Lower Triassic
+deposits of South and Southeast Asia. The types were
+obtained
+from
+Tieh-shi-kou
+and
+Hsing-fen-hsien,
+Jiangxi Province, South China (Yabe, 1928). Tamura
+(1968) collected abundant C. griesbachi concentrica
+(¼ C. concentrica) from northern Pahang, North Ma-
+laya. Furthermore, Nakazawa (1981b) proposed the
+C. concentrica Biozone ranging from Late Griesba-
+chian to Early Dienerian in the lower Khunamuh For-
+mation, Kashmir, India. C. concentrica has not been
+found in Japan and eastern Russia, although some
+other Claraia (ex C. aurita and C. pulchella) have
+been reported from these areas (Nakazawa, 1953; Ta-
+mura, 1968). Claraia concentrica is probably a charac-
+teristic Triassic Tethyan species in South and South-
+east Asia.
+Occurrence.—Claraia concentrica is abundant in the
+Lang Son Formation, Lang Son City, Lang Son Prov-
+ince (Loc. T02; 215103000N, 1064402800E) and the
+Con Sang area, Lang Son Province (Loc. T2024;
+214505100N, 1063803700E).
+Figure 4.
+Columnar sections of the Lang Son Formation, showing the stratigraphic occurrences and compositions of bivalve fossils.
+139
+Lower Triassic bivalves from Vietnam
+
+Claraia intermedia multistriata Ichikawa in Ichikawa
+and Yin, 1966
+Figures 3.6–3.10
+Pseudomonotis intermedia Bittner. Wittenburg, 1908, p. 26, pl. 3,
+ﬁgs. 3–5.
+Claraia intermedia (Bittner). Leonardi, 1935, p. 60, pl. 3, ﬁgs. 5, 8.
+Claraia intermedia multistriata Ichikawa in Ichikawa and Yin, 1966,
+p. 102–104, pl. 2, ﬁgs. 1–6; Tamura, 1968, p. 81, pl. 11, ﬁgs.
+15–17.
+Remarks on the holotype.—Ichikawa in Ichikawa
+and Yin (1966) proposed Claraia intermedia multi-
+striata on the basis of Pseudomonotis intermedia Bitt-
+ner of Wittenburg (1908). The holotype was collected
+from the Lower Triassic Seis Formation of the Werfen
+Group distributed in Campitello (Durontal) of the
+Dolomite Alps (Wittenburg, 1908). The present sub-
+species is characterized by densely set uniform radial
+striae, a well developed posterior wing, and numerous
+regular concentric ribs. Although C. intermedia multi-
+striata is similar to Claraia intermedia intermedia, the
+radial striae of the former are clearly coarser and
+stronger than those of the latter.
+Material.—One left valve and two right valves
+were collected from the upper Lang Son Formation
+(KMSP-2254,
+2255;
+Figures
+3.9–3.10).
+Abundant
+specimens occur in the Pa Khom Formation, and one
+left valve and one right valve are shown (KMSP-2252,
+2253; Figures 3.7–3.8).
+Descriptive remarks.—Shell large for genus, in-
+ﬂated, inequivalve and inequilateral, prosocline, sub-
+orbicular in outline; test thin; left valve slightly
+convex; posterior wing well developed for genus, its
+posterior margin slightly compressed; umbo slightly
+protruded above hinge margin, situated about 1/3
+from anterior margin; hinge line long and straight; an-
+terior wing small without sinus, anterior, posterior and
+ventral margins rounded; surface ornamented with
+densely arranged straight radial striae and numerous
+regular ﬁne concentric ribs; both ribs and ridges
+smooth; both interspaces of ribs much wider than
+ribs. Right valve slightly convex; anterior wing short
+but distinct; byssal sinus deep and wide; other charac-
+teristics similar to those of left valve.
+Comparisons.—In spite of being deformed and
+fragmented, diagnostic features such as well devel-
+oped posterior wing, densely set uniform coarse radial
+striae, and numerous regular concentric ribs are well
+preserved. The coarse concentric ribs clearly cover
+umbonal to ventral areas. In right valves, anterior
+wings are characterized by a distinct and deep byssal
+sinus (Figure 3.7) and are morphologically similar to
+the anterior wings of Malayan species from northern
+Pahang and southern Kelantan, North Malaya, as de-
+scribed by Ichikawa and Yin (1966, pl. 2, ﬁg. 5).
+Occurrence.—The
+present
+species
+is
+abundant
+in very ﬁne-grained sandstone and mudstone of the
+lower Pa Khom Formation, Son La City, Son La Prov-
+ince (Loc. 275; 211905400N, 1035305500E) and shale of
+the upper Lang Son Formation, Deo Lan area, Lang
+Son Province (T82; 214503200N, 1063204100E).
+Family Aviculopectinidae Meek and Hayden, 1964
+Genus Eumorphotis Bittner, 1901
+Type species.—Pseudomonotis telleri Bittner, 1899
+Eumorphotis sp. cf. E. multiformis Bittner
+Figures 3.11–3.13
+Material.—Six specimens, three rubber casts from
+left external moulds (KMSP-2256, 2257, 2258; Figures
+3.11, 3.12a0, 3.13), and three internal moulds (KMSP-
+2257; Figure 3.12).
+Comparisons.—These materials are strongly de-
+formed, and shell ornamentations and the umbonal
+area of some materials are only partly preserved.
+However, characteristic ﬁrst-, second- and third-order
+ribs with ﬁner radial striae (¼ fourth rib in Bittner,
+1899) are observable. Occasionally, the second-order
+ribs are of similar strength to the third-order ones.
+Generally, about four ribs of the second and third
+orders are arranged in the interspaces of the ﬁrst-
+order ribs, which represent the characteristic orna-
+ment of E. multiformis. The anterior wing is trigonal,
+sharply separated from the disc by the sinus. The pos-
+terior wing is laterally elongate trigonal, and is a little
+larger than the anterior wing. The posterior wing is
+not clearly separated from the disc, and shows a
+rounded posterior end. These dorsal characters are
+also similar to E. multiformis.
+Occurrence.—Eumorphotis multiformis has been
+reported from Europe, North America, Russia, South
+China, India, and Japan (Bittner, 1899; Newell and
+Kummel, 1942; Yin, 1981; Nakazawa, 1981a; Dang,
+1998), and is a cosmopolitan species (Hallam and
+Wignall, 1997). In North Vietnam, this species is
+found in the Lower Conoi Formation (¼ Pa Khom
+Formation) and the Hong Ngai Formation, Hong
+Ngai area, Dong Van, Ha Giang Province (Vu Khuc
+et al., 1991; Dang, 1998).
+Rare examples of the present species are found in
+mudstone of the upper Hua Tat Formation, Co Noi,
+Son La Province (T1743; 210805300N, 1041105100E).
+140
+Toshifumi Komatsu and Dang Tran Huyen
+
+Depositional environments of fossil-bearing strata
+and bivalve habitat
+Hua Tat and Pa Khom Formations of the Song Da
+Basin
+Lithology and sedimentary features of the upper
+Hua Tat Formation are clearly different from those of
+the lower Pa Khom Formation. The upper Hua Tat
+Formation consists of sandstone and mudstone (Fig-
+ure 5). These siliciclastic deposits are characterized
+by lenticular, wavy and ﬂaser bedding 0.1–10 m thick
+intercalated with thin massive mudstone and thick
+bioturbated mudstone that yields Eumorphotis sp., cf.
+E. multiformis. The lenticular, wavy and ﬂaser beds
+(0.1–10 m in thickness) contain current and climbing
+ripple-laminations. In some beds, the forests of cur-
+rent ripples occasionally represent bidirectional dip-
+ping; ripple-laminations indicative of bimodal currents
+probably developed in a tide-dominated environment.
+The lenticular, wavy and ﬂaser bedded sandstones and
+mudstones are interpreted to represent deposition in
+a tidal ﬂat environment. Bioturbated mudstone was
+probably deposited in an enclosed bay or lagoon that
+faced tidal ﬂats; the bioturbation represents the activ-
+ity of benthic animals within the sediment or on the
+sediment surface.
+The
+lower
+Pa
+Khom
+Formation
+is
+composed
+of limestone, sandstone and mudstone (Figure 5):
+cross-stratiﬁed
+sandstone
+and
+gravelly
+sandstone
+is commonly found. In particular, very ﬁne-grained
+sandstone at Quy Hau village, Hoa Binh Province,
+occasionally exhibits hummocky cross-stratiﬁcation
+(HCS) (Figures 5, 6). At the Co Noi type section and
+Son La City (Locs. T275, T276), lenticular and wavy
+beds 1–7 m thick consist of wave- and current-ripple
+laminated sandstone and massive mudstone. Gener-
+ally,
+wave-ripple
+laminations
+(10–20 cm
+in
+wave
+length) are characterized by chevron and off-shoot
+structures, and are dominant in lenticular and wavy
+beds. HCS is a sedimentary structure diagnostic
+of waning storm and wave conditions or combined
+ﬂow (e.g., Walker and Plint, 1992; Cheel and Leckie,
+1993). Therefore, these deposits are strongly inﬂu-
+enced by wave and storm currents; this likely indicates
+that sandstone in the lower Pa Khom Formation accu-
+mulated in a shoreface environment.
+In the lower Pa Khom Formation, wavy- and ﬂaser-
+bedded sandstone and mudstone yield bivalves such as
+Claraia intermedia multistriata, Claraia sp. and Lopha
+sp. (Locs. T275, T276; Figure 5). These fossils form
+thin shell concentrations composed mainly of disar-
+ticulated Claraia. Occasionally, small Claraia sp. (2–
+6 mm in shell length) form monospeciﬁc shell concen-
+trations. Besides, articulated Claraia is commonly
+found at loc. T276. At this locality, extremely thin
+and frangible shell remains of Claraia are nonabraded
+and still keep detailed growth lines and ﬁne radial ribs.
+The nature of shell preservation and mode of occur-
+rence indicates a parautochthonous origin, suggesting
+Figure 5.
+Columnar sections of the upper part of the Hua
+Tat and Pa Khom Formations, showing the stratigraphic occur-
+rences of bivalve fossils.
+141
+Lower Triassic bivalves from Vietnam
+

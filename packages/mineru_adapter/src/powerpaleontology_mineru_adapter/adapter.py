@@ -32,11 +32,6 @@ from pathlib import Path
 # MinerUAdapter 的两个方法最终都返回 ParsedDocument。
 from powerpaleontology_core import ParsedDocument
 
-# 导入 base.py 中定义的接口。
-# 这里不是为了继承，而是为了保持架构上的对应关系。
-# Python Protocol 是结构化接口，只要方法匹配即可。
-from .base import MinerUAdapter
-
 # 导入真实 HTTP client。
 # adapter 不自己写 HTTP 请求，而是委托给 client.py。
 from .client import MinerUClient

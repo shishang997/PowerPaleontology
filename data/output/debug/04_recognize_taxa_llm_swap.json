@@ -1,0 +1,147 @@
+{
+  "document_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2",
+  "targets": [
+    {
+      "scientific_name": "Solemya",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus Solemya Lamarck, 1818"
+    },
+    {
+      "scientific_name": "Solemya sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "Solemya sp."
+    },
+    {
+      "scientific_name": "Nucula",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus ?Nucula Lamarck, 1799"
+    },
+    {
+      "scientific_name": "?Nucula sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "?Nucula sp."
+    },
+    {
+      "scientific_name": "Malletia",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus ?Malletia Des Moulins, 1832"
+    },
+    {
+      "scientific_name": "?Malletia sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "?Malletia sp."
+    },
+    {
+      "scientific_name": "Neilonella",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus Neilonella Dall, 1881"
+    },
+    {
+      "scientific_name": "Neilonella sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "Neilonella sp."
+    },
+    {
+      "scientific_name": "Yoldiella",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus Yoldiella Verrill and Bush, 1897"
+    },
+    {
+      "scientific_name": "Yoldiella spitsbergensis",
+      "taxon_level": "species",
+      "verbatim_name": "Yoldiella spitsbergensis Amano sp. nov."
+    },
+    {
+      "scientific_name": "Mytilus",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus ?Mytilus Linnaeus, 1758"
+    },
+    {
+      "scientific_name": "Mytilus hauniensis",
+      "taxon_level": "species",
+      "verbatim_name": "?Mytilus hauniensis (Rosenkrantz, 1920)"
+    },
+    {
+      "scientific_name": "Musculus",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus ?Musculus Röding, 1798"
+    },
+    {
+      "scientific_name": "?Musculus sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "?Musculus sp."
+    },
+    {
+      "scientific_name": "Inoperna",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus Inoperna Conrad, 1875"
+    },
+    {
+      "scientific_name": "Inoperna plenicostata",
+      "taxon_level": "species",
+      "verbatim_name": "Inoperna plenicostata (Anderson, 1970)"
+    },
+    {
+      "scientific_name": "Rhacothyas",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus Rhacothyas Åström and Oliver in Åström et al., 2017"
+    },
+    {
+      "scientific_name": "Rhacothyas spitzbergensis",
+      "taxon_level": "species",
+      "verbatim_name": "Rhacothyas spitzbergensis (Anderson, 1970)"
+    },
+    {
+      "scientific_name": "Pleuromya",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus ?Pleuromya Agassiz, 1842"
+    },
+    {
+      "scientific_name": "?Pleuromya sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "?Pleuromya sp."
+    },
+    {
+      "scientific_name": "Arctica",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus ?Arctica Schumacher, 1817"
+    },
+    {
+      "scientific_name": "?Arctica sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "?Arctica sp."
+    },
+    {
+      "scientific_name": "Tellina",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus ?Tellina Linnaeus, 1758"
+    },
+    {
+      "scientific_name": "?Tellina sp.",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "?Tellina sp."
+    },
+    {
+      "scientific_name": "Xylophagella",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus Xylophagella Meek, 1864"
+    },
+    {
+      "scientific_name": "Xylophagella littlei",
+      "taxon_level": "species",
+      "verbatim_name": "Xylophagella littlei Hryniewicz sp. nov."
+    },
+    {
+      "scientific_name": "Cyrtodaria",
+      "taxon_level": "genus",
+      "verbatim_name": "Genus Cyrtodaria Reuss, 1801"
+    },
+    {
+      "scientific_name": "Cyrtodaria aff. rutupiensis",
+      "taxon_level": "open_nomenclature",
+      "verbatim_name": "Cyrtodaria aff. rutupiensis (Morris, 1852)"
+    }
+  ],
+  "synonymy_and_history": [],
+  "warnings": []
+}

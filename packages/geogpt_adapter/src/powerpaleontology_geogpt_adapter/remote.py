@@ -1,12 +1,30 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 
 import httpx
 
 from .config import GeoGPTConfig
 from .exceptions import GeoGPTInputError, GeoGPTModelError
+
+
+class _GeoGPTHTTPStatusError(GeoGPTModelError):
+    def __init__(self, status_code: int, body: str) -> None:
+        self.status_code = status_code
+        super().__init__(
+            f"GeoGPT API returned status {status_code}: {body}"
+        )
+
+
+class _GeoGPTEmptyResponseError(GeoGPTModelError):
+    pass
+
+
+RETRYABLE_STATUS_CODES = {500, 502, 503, 504}
+MAX_REQUEST_ATTEMPTS = 4
+RETRY_WAIT_SECONDS = 2.0
 
 
 class GeoGPTHTTPAdapter:
@@ -44,8 +62,26 @@ class GeoGPTHTTPAdapter:
         if not prompt.strip():
             raise GeoGPTInputError("prompt must not be empty")
 
-        session_id = self._create_session()
-        return self._send_message(prompt, session_id)
+        last_error: GeoGPTModelError | None = None
+        for attempt in range(MAX_REQUEST_ATTEMPTS):
+            try:
+                session_id = self._create_session()
+                return self._send_message(prompt, session_id)
+            except _GeoGPTHTTPStatusError as error:
+                if error.status_code not in RETRYABLE_STATUS_CODES:
+                    raise
+                last_error = error
+                if attempt < MAX_REQUEST_ATTEMPTS - 1:
+                    time.sleep(RETRY_WAIT_SECONDS)
+            except _GeoGPTEmptyResponseError as error:
+                last_error = error
+                if attempt < MAX_REQUEST_ATTEMPTS - 1:
+                    time.sleep(RETRY_WAIT_SECONDS)
+
+        raise GeoGPTModelError(
+            f"GeoGPT request failed after {MAX_REQUEST_ATTEMPTS} attempts: "
+            f"{last_error}"
+        ) from last_error
 
     def _create_session(self) -> str:
         payload = self._request_json(path=self.config.create_session_path)
@@ -88,9 +124,9 @@ class GeoGPTHTTPAdapter:
             ) as response:
                 if response.status_code >= 400:
                     response.read()
-                    raise GeoGPTModelError(
-                        f"GeoGPT API returned status {response.status_code}: "
-                        f"{response.text}"
+                    raise _GeoGPTHTTPStatusError(
+                        response.status_code,
+                        response.text,
                     )
 
                 for line in response.iter_lines():
@@ -107,7 +143,7 @@ class GeoGPTHTTPAdapter:
 
         content = "".join(content_parts)
         if not content.strip():
-            raise GeoGPTModelError(
+            raise _GeoGPTEmptyResponseError(
                 "GeoGPT API response content is empty"
             )
         return content
@@ -127,9 +163,9 @@ class GeoGPTHTTPAdapter:
             ) from error
 
         if response.status_code >= 400:
-            raise GeoGPTModelError(
-                f"GeoGPT API returned status {response.status_code}: "
-                f"{response.text}"
+            raise _GeoGPTHTTPStatusError(
+                response.status_code,
+                response.text,
             )
 
         try:

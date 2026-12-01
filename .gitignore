@@ -2,6 +2,7 @@
 .venv/
 .pytest_cache/
 .pytest_tmp/
+.pytest_tmp_current/
 __pycache__/
 *.py[cod]
 .DS_Store
@@ -10,3 +11,6 @@ dist/
 build/
 .ruff_cache/
 .mypy_cache/
+chroma_data/
+.vscode/
+data/*.json

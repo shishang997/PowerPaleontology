@@ -6,11 +6,9 @@ from .exceptions import (
     GeoGPTInputError,
     GeoGPTModelError,
 )
-from .fake import FakeGeoGPTAdapter
 from .remote import GeoGPTHTTPAdapter
 
 __all__ = [
-    "FakeGeoGPTAdapter",
     "GeoGPTAdapter",
     "GeoGPTConfig",
     "GeoGPTConfigError",
