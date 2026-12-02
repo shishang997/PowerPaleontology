@@ -1,0 +1,60 @@
+{
+  "run": "2026-12-01",
+  "channel_01": {
+    "model_used_for_successful_run": "gemini-3.5-flash-lite",
+    "targets": 13,
+    "recognition_warnings": 0,
+    "anchor_context_targets": 13
+  },
+  "channel_02": {
+    "scientific_names": 12,
+    "mentions": 35,
+    "rerank_fallback_scopes": 0,
+    "rerank_chunk_confidences": {
+      "high": 17,
+      "medium": 15,
+      "low": 20
+    },
+    "rerank_warnings": 0,
+    "field_fills": 180,
+    "field_status": {
+      "empty": 89,
+      "filled": 91
+    },
+    "field_confidence": {
+      "low": 86,
+      "high": 93,
+      "medium": 1
+    },
+    "field_failures": [
+      {
+        "document_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2",
+        "scope_id": "scope-333801826977f30b",
+        "target_scientific_name": "Mytilus hauniensis",
+        "field_path": "record.descriptions.stratigraphic_and_geographic_range",
+        "errors": [
+          "GeoGPT returned invalid JSON"
+        ]
+      },
+      {
+        "document_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2",
+        "scope_id": "scope-5e38ab43b59db930",
+        "target_scientific_name": "Musculus",
+        "field_path": "record.descriptions.remarks",
+        "errors": [
+          "GeoGPT returned invalid JSON"
+        ]
+      }
+    ],
+    "successful_targets": 12,
+    "failed_targets": 2
+  },
+  "quality_assessment": {
+    "pipeline_status": "Structurally successful: 12/12 recognized scopes produced schema-valid records; 91/180 field slots were filled and only 2 field requests failed.",
+    "semantic_status": "Only partly reliable. Dedicated new-species sections such as Yoldiella spitsbergensis and Cyrtodaria aff. rutupiensis look coherent, but early open-nomenclature targets show cross-taxon contamination.",
+    "primary_problem": "Taxon recognition and scope construction, not the GeoGPT rerank mechanism. Gemini missed the formal bivalve target Xylophagella littlei and merged the genus-level target with an open-nomenclature species. A Bivalvia-only scope then spans unrelated gastropod and brachiopod sections until the next Bivalvia anchor.",
+    "observed_error": "The Solemya open-nomenclature record contains type species/material belonging to a genus-level treatment and a diagnosis explicitly describing Neoliothyrina. This is a cross-target field-selection error caused by the overlong scope.",
+    "secondary_problem": "description and internal_morphology can duplicate the same description chunk because candidate labels are too broad.",
+    "recommended_next_change": "Require Gemini to return both genus-level formal treatments and species/open-nomenclature targets, and make scope boundaries stop at the next formal taxon heading regardless of higher class/group. Then rerun both channels."
+  }
+}

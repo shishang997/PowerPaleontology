@@ -7,10 +7,6 @@ from .parser import (
     TaxonExtractionParseError,
     parse_taxon_extraction,
 )
-from .body_region import (
-    MarkdownRegion,
-    select_body_region,
-)
 from .taxon_recognition import (
     RecognitionWarning,
     SynonymyHistoryItem,
@@ -26,7 +22,6 @@ from .taxon_recognition import (
     build_target_review_prompt,
     parse_target_review,
     parse_taxon_recognition,
-    serialize_taxon_recognition_chunks,
 )
 from .mention_location import (
     MentionLocation,
@@ -66,7 +61,6 @@ __all__ = [
     "TAXON_LEVELS",
     "EVIDENCE_FIELD_PATHS",
     "STRICT_TAXON_EXTRACTION_PROMPT",
-    "MarkdownRegion",
     "RecognitionWarning",
     "TaxonExtractionParseError",
     "TaxonMention",
@@ -88,7 +82,6 @@ __all__ = [
     "build_strict_taxon_extraction_prompt",
     "format_evidence_units",
     "parse_taxon_extraction",
-    "select_body_region",
     "build_chunk_classification_prompt",
     "build_formal_taxon_prompt",
     "build_taxon_recognition_prompt",
@@ -97,7 +90,6 @@ __all__ = [
     "build_target_review_prompt",
     "parse_target_review",
     "parse_taxon_recognition",
-    "serialize_taxon_recognition_chunks",
     "locate_mentions",
     "build_taxon_scopes",
     "SpeciesExtraction",

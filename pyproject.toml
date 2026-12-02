@@ -1,6 +1,8 @@
 [tool.pytest.ini_options]
 pythonpath = [
     "packages/core/src",
+    "packages/document/src",
+    "packages/pipeline/src",
     "packages/embedding_adapter/src",
     "packages/retrieval/src",
     "packages/extraction/src",

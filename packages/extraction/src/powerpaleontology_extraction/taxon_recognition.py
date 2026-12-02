@@ -79,6 +79,7 @@ class TaxonRecognitionTarget(BaseModel):
     scientific_name: str
     taxon_level: RecognitionTaxonLevel
     verbatim_name: str
+    anchor_chunk_id: str
 
 
 class SynonymyHistoryItem(BaseModel):
@@ -130,7 +131,8 @@ TASK
 In one pass:
 1. Find every target taxon name that the paper explicitly describes or treats
    as a study target.
-2. Return one target record for each distinct normalized scientific_name.
+2. Return one target record for each distinct normalized scientific_name and
+   taxon_level pair.
 3. Identify the synonymy and nomenclatural history text of each target taxon.
 
 DEFINITIONS
@@ -139,17 +141,23 @@ DEFINITIONS
   name in the chunk text, include it exactly as written. Do not include page
   numbers, plate information, whole sentences, or later synonymy lists.
 - scientific_name: the normalized scientific name of the same taxon. It is
-  used only for grouping and never contains an author or year.
+  used only for grouping and never contains an author or year. Preserve
+  "sp.", "cf.", and "aff." in open-nomenclature names.
 - A synonymy/history item records old genus names, old combinations, authors,
   page numbers, plate information, or nomenclatural history that belongs to
   one target taxon.
 - Synonymy and nomenclatural history lines must never be reported as target
   taxa.
+- anchor_chunk_id is the chunk that starts the formal treatment of the target.
+  Never use an introduction, abstract, faunal list, stratigraphic summary,
+  palaeoecological discussion, figure caption, synonymy list, or ordinary
+  discussion sentence as the anchor chunk.
 
 TARGET MERGING RULES
-- Return one record for each distinct scientific_name.
-- If the same scientific_name appears more than once, merge it into one
-  target record. Do not return duplicate scientific_name records.
+- Return one record for each distinct scientific_name and taxon_level pair.
+- If the same pair appears more than once, merge it into one target record.
+  Do not return duplicate records.
+- A genus heading and its species-level treatment are separate targets.
 
 OWNER RULES
 - Each synonymy/history item must have exactly one owner_scientific_name that
@@ -167,7 +175,7 @@ Return this exact top-level shape:
     {
       "verbatim_name": "string",
       "scientific_name": "string",
-      "taxon_level": "genus | species | subspecies | variety | form | open_nomenclature"
+      "anchor_chunk_id": "string"
     }
   ],
   "synonymy_and_history": [
@@ -190,7 +198,7 @@ EXAMPLES
    ... specimens referred to Eumorphotis sp. cf. E. multiformis Bittner ...
    Report a target with verbatim_name
    "Eumorphotis sp. cf. E. multiformis Bittner", scientific_name
-   "Eumorphotis multiformis", taxon_level "open_nomenclature". Keep
+   "Eumorphotis sp. cf. E. multiformis Bittner", taxon_level "species". Keep
    "sp. cf." exactly as written; never replace the target with the normalized
    name.
 3. Synonymy list line. Chunk text contains:
@@ -230,46 +238,6 @@ def _page_spans_payload(
         }
         for page_span in page_spans
     ]
-
-
-def serialize_taxon_recognition_chunks(
-    document: ParsedDocument,
-    chunks: Sequence[Chunk],
-) -> list[dict[str, Any]]:
-    """把正文区间的 chunk 序列化为识别阶段的输入 item。"""
-
-    block_types = {
-        block.block_id: block.block_type
-        for block in document.blocks
-    }
-
-    chunk_items: list[dict[str, Any]] = []
-    for chunk_seq, chunk in enumerate(chunks):
-        if len(chunk.block_ids) != 1:
-            raise ValueError(
-                f"chunk {chunk.chunk_id} must reference exactly one block"
-            )
-
-        block_type = block_types.get(chunk.block_ids[0])
-        if block_type is None:
-            raise ValueError(
-                f"chunk {chunk.chunk_id} references unknown block: "
-                f"{chunk.block_ids[0]}"
-            )
-
-        chunk_items.append(
-            {
-                "chunk_id": chunk.chunk_id,
-                "chunk_seq": chunk_seq,
-                "block_type": block_type,
-                "text": chunk.text,
-                "page_no": chunk.page_no,
-                "bbox": _bbox_payload(chunk.bbox),
-                "page_spans": _page_spans_payload(chunk.page_spans),
-            }
-        )
-
-    return chunk_items
 
 
 def build_taxon_recognition_prompt(
@@ -381,12 +349,14 @@ def _validated_target(
     verbatim_name = item.get("verbatim_name")
     scientific_name = item.get("scientific_name")
     taxon_level = item.get("taxon_level")
+    anchor_chunk_id = item.get("chunk_id")
 
     if not all(
         isinstance(value, str) and value
         for value in (
             verbatim_name,
             scientific_name,
+            anchor_chunk_id,
         )
     ):
         return None, RecognitionWarning(
@@ -403,6 +373,7 @@ def _validated_target(
         verbatim_name=verbatim_name,
         scientific_name=scientific_name,
         taxon_level=taxon_level,
+        anchor_chunk_id=anchor_chunk_id,
     )
     return target, None
 
@@ -538,7 +509,8 @@ def parse_taxon_recognition(
 
     warnings: list[RecognitionWarning] = []
     targets: list[TaxonRecognitionTarget] = []
-    targets_by_scientific_name: dict[str, TaxonRecognitionTarget] = {}
+    targets_by_key: dict[tuple[str, RecognitionTaxonLevel], TaxonRecognitionTarget] = {}
+    owner_names_by_scientific_name: dict[str, TaxonRecognitionTarget] = {}
 
     for item in raw_targets:
         target, warning = _validated_target(
@@ -552,8 +524,9 @@ def parse_taxon_recognition(
         scientific_name_key = " ".join(
             target.scientific_name.casefold().split(),
         )
-        existing_target = targets_by_scientific_name.get(
-            scientific_name_key,
+        target_key = (scientific_name_key, target.taxon_level)
+        existing_target = targets_by_key.get(
+            target_key,
         )
         if existing_target is not None:
             warnings.append(
@@ -567,7 +540,8 @@ def parse_taxon_recognition(
                 )
             )
             continue
-        targets_by_scientific_name[scientific_name_key] = target
+        targets_by_key[target_key] = target
+        owner_names_by_scientific_name[scientific_name_key] = target
         targets.append(target)
 
     synonymy_items: list[SynonymyHistoryItem] = []
@@ -576,7 +550,7 @@ def parse_taxon_recognition(
             item,
             document_id=document_id,
             chunks_by_id=chunks_by_id,
-            owner_names=targets_by_scientific_name,
+            owner_names=owner_names_by_scientific_name,
         )
         if warning is not None:
             warnings.append(warning)
@@ -609,24 +583,6 @@ TASK
 Classify each chunk as either:
 - "formal_treatment": a chunk that introduces a taxon with a formal heading, or belongs to a dedicated treatment block such as Type species, Description, Remarks, Material, Occurrence, or Comparison.
 - "not_formal_treatment": a chunk that only mentions taxa in an introduction, fossil list, stratigraphy, occurrence note, figure caption, reference, or geological-age discussion.
-
-SCOPE RESTRICTION
-Only chunks related to Class Bivalvia (bivalves) are relevant.
-
-- Mark a chunk as "formal_treatment" only if it introduces or describes a taxon
-  belonging to Class Bivalvia.
-- Treat "Bivalvia", "bivalve", "bivalves", clams, mussels, oysters, scallops,
-  cockles, and shipworms as Bivalvia-related.
-- Higher-rank headings within Bivalvia, such as subclass, order, family, genus,
-  species, subspecies, or open-nomenclature Bivalvia taxa, may be formal.
-- If a chunk belongs to the formal treatment of a non-Bivalvia taxon, such as
-  Brachiopoda, Gastropoda, Crustacea, Actinopterygii, or any other phylum/class,
-  classify it as "not_formal_treatment", even if the text has a formal taxonomic
-  heading.
-- If a chunk contains formal treatment of a Bivalvia taxon and also mentions
-  non-Bivalvia taxa as comparisons, hosts, associated fauna, or historical
-  records, classify it as "formal_treatment" because Bivalvia treatment is
-  present.
 
 IMPORTANT
 - Use the function of the text, not the exact section title.

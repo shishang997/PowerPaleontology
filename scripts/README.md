@@ -1,24 +1,16 @@
-# scripts
+# PowerPaleontology Channels
 
-`main.py` runs the refactored literature-extraction pipeline in fixed order:
-
-```text
-parse_document -> select_body_region -> build_chunks -> recognize_taxa ->
-locate_mentions -> build_scopes -> retrieve_evidence -> extract_taxa ->
-write_report
-```
-
-Run a dry run, which stops after evidence retrieval:
+Run the Gemini recognition channel first:
 
 ```powershell
-python -m scripts.main --pdf data/1.pdf --dry-run
+python scripts/channel_01_gemini_recognition.py --pdf data/6.pdf --debug
 ```
 
-Run the full flow and write intermediate stage JSON:
+Then run the GeoGPT rerank and field-fill channel:
 
 ```powershell
-python -m scripts.main --pdf data/1.pdf --debug
+python scripts/channel_02_geogpt_rerank_fill.py --debug --top-k 5
 ```
 
-With `--debug`, stage files are written under `data/output/debug/`. The full
-flow writes its final report under `data/output/`.
+Channel 1 writes stages 01–04. Channel 2 reads those files and writes
+stages 05–09 plus the final report.

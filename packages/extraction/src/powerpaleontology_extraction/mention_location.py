@@ -4,7 +4,8 @@
 
 - 遍历 chunk 并执行精确字符串匹配；
 - 每个出现位置都生成本地 ``TaxonMention``；
-- 同一目标按阅读顺序选择第一个精确匹配作为 anchor；
+- 模型返回的 anchor_chunk_id 优先；无效时选择 chunk 文本最短的精确匹配作为
+  anchor；
 - 用该 chunk 内的自然句边界提取 ``sentence_text``；
 - 同一 chunk 内有多个自然句提到同一目标时，chunk 级 mention 索引只记录一次
   ``chunk_id``；完整 mention 记录保留多个字符区间；
@@ -28,6 +29,7 @@ from powerpaleontology_core import Chunk
 from .taxon_recognition import (
     _stable_id,
     RecognitionWarning,
+    TaxonRecognitionTarget,
     TaxonMention,
     TaxonRecognition,
 )
@@ -140,6 +142,7 @@ def locate_mentions(
     *,
     recognition: TaxonRecognition,
     chunks: Sequence[Chunk],
+    block_types: Mapping[str, str] | None = None,
 ) -> MentionLocation:
     """把识别结果映射到 chunk 与自然句，并合并 chunk section。"""
 
@@ -165,13 +168,33 @@ def locate_mentions(
             sentences_by_chunk[chunk.chunk_id] = sentences
         return sentences
 
-    warnings: list[RecognitionWarning] = []
-    mentions_by_chunk: dict[str, list[TaxonMention]] = {}
-    located_mentions: list[TaxonMention] = []
+    global_sentences: list[tuple[int, str, tuple[int, int, str]]] = []
+    for chunk_seq, chunk in enumerate(chunks):
+        for sentence in sentences_for(chunk):
+            global_sentences.append((chunk_seq, chunk.chunk_id, sentence))
 
-    anchor_scientific_names: set[str] = set()
-    for target in recognition.targets:
-        found_match = False
+    def containing_sentence_index(
+        *,
+        chunk_seq: int,
+        char_start: int,
+        char_end: int,
+    ) -> int | None:
+        for index, (sentence_chunk_seq, _, sentence) in enumerate(
+            global_sentences
+        ):
+            if (
+                sentence_chunk_seq == chunk_seq
+                and sentence[0] <= char_start
+                and char_end <= sentence[1]
+            ):
+                return index
+        return None
+
+    candidate_matches: dict[
+        int,
+        list[tuple[int, TaxonRecognitionTarget, int, int, int, str]],
+    ] = {}
+    for target_index, target in enumerate(recognition.targets):
         for chunk_seq, chunk in enumerate(chunks):
             search_from = 0
             while True:
@@ -183,58 +206,35 @@ def locate_mentions(
                     break
 
                 char_end = char_start + len(target.verbatim_name)
-                containing_sentence = next(
-                    (
-                        sentence
-                        for sentence in sentences_for(chunk)
-                        if sentence[0] <= char_start
-                        and char_end <= sentence[1]
-                    ),
-                    None,
-                )
-                sentence_text = (
-                    containing_sentence[2]
-                    if containing_sentence is not None
-                    else ""
-                )
-                is_anchor = (
-                    target.scientific_name not in anchor_scientific_names
-                )
-                if is_anchor:
-                    anchor_scientific_names.add(target.scientific_name)
-
-                located_mention = TaxonMention(
-                    mention_id=_stable_id(
-                        "mention",
-                        "|".join(
-                            (
-                                recognition.document_id,
-                                chunk.chunk_id,
-                                str(char_start),
-                                str(char_end),
-                                target.verbatim_name,
-                            )
-                        ),
-                    ),
-                    document_id=recognition.document_id,
-                    chunk_id=chunk.chunk_id,
+                sentence_index = containing_sentence_index(
                     chunk_seq=chunk_seq,
-                    verbatim_name=target.verbatim_name,
-                    scientific_name=target.scientific_name,
-                    taxon_level=target.taxon_level,
-                    is_anchor=is_anchor,
-                    sentence_text=sentence_text,
                     char_start=char_start,
                     char_end=char_end,
                 )
-                located_mentions.append(located_mention)
-                mentions_by_chunk.setdefault(chunk.chunk_id, []).append(
-                    located_mention
+                sentence_text = (
+                    global_sentences[sentence_index][2][2]
+                    if sentence_index is not None
+                    else ""
+                )
+                candidate_matches.setdefault(target_index, []).append(
+                    (
+                        sentence_index or 0,
+                        target,
+                        chunk_seq,
+                        char_start,
+                        char_end,
+                        sentence_text,
+                    )
                 )
                 search_from = char_end
-                found_match = True
 
-        if not found_match:
+    warnings: list[RecognitionWarning] = []
+    mentions_by_chunk: dict[str, list[TaxonMention]] = {}
+    located_mentions: list[TaxonMention] = []
+
+    for target_index, target in enumerate(recognition.targets):
+        matches = candidate_matches.get(target_index, [])
+        if not matches:
             warnings.append(
                 RecognitionWarning(
                     code="verbatim_name_not_found",
@@ -243,6 +243,103 @@ def locate_mentions(
                         f"{target.verbatim_name!r}"
                     ),
                 )
+            )
+            continue
+
+        chunks_by_id = {
+            chunk.chunk_id: (chunk_seq, chunk)
+            for chunk_seq, chunk in enumerate(chunks)
+        }
+        anchor_chunk_record = chunks_by_id.get(target.anchor_chunk_id)
+        anchor_chunk_matches = (
+            [
+                match
+                for match in matches
+                if match[2] == anchor_chunk_record[0]
+            ]
+            if anchor_chunk_record is not None
+            else []
+        )
+        anchor_match: tuple[Any, ...] | None = None
+        if anchor_chunk_record is None:
+            warnings.append(
+                RecognitionWarning(
+                    code="anchor_chunk_id_not_found",
+                    message=(
+                        f"anchor_chunk_id does not exist for "
+                        f"{target.verbatim_name!r}: "
+                        f"{target.anchor_chunk_id!r}"
+                    ),
+                )
+            )
+        elif not anchor_chunk_matches:
+            warnings.append(
+                RecognitionWarning(
+                    code="anchor_chunk_id_no_verbatim_match",
+                    message=(
+                        "anchor_chunk_id does not contain verbatim_name; "
+                        f"falling back for {target.verbatim_name!r}"
+                    ),
+                )
+            )
+
+        if anchor_chunk_matches:
+            anchor_match = anchor_chunk_matches[0]
+        else:
+            anchor_match = min(
+                matches,
+                key=lambda match: (
+                    len(chunks[match[2]].text),
+                    (
+                        block_types.get(chunks[match[2]].chunk_id)
+                        != "heading"
+                    )
+                    if block_types is not None
+                    else True,
+                    match[2],
+                    match[3],
+                ),
+            )
+            if anchor_chunk_record is not None:
+                warnings.append(
+                    RecognitionWarning(
+                        code="anchor_selected_by_shortest_chunk",
+                        message=(
+                            "selected anchor by shortest chunk text for "
+                            f"{target.verbatim_name!r}"
+                        ),
+                    )
+                )
+
+        for match in matches:
+            _, _, chunk_seq, char_start, char_end, sentence_text = match
+            located_mention = TaxonMention(
+                mention_id=_stable_id(
+                    "mention",
+                    "|".join(
+                        (
+                            recognition.document_id,
+                            chunks[chunk_seq].chunk_id,
+                            str(char_start),
+                            str(char_end),
+                            target.verbatim_name,
+                        )
+                    ),
+                ),
+                document_id=recognition.document_id,
+                chunk_id=chunks[chunk_seq].chunk_id,
+                chunk_seq=chunk_seq,
+                verbatim_name=target.verbatim_name,
+                scientific_name=target.scientific_name,
+                taxon_level=target.taxon_level,
+                is_anchor=match == anchor_match,
+                sentence_text=sentence_text,
+                char_start=char_start,
+                char_end=char_end,
+            )
+            located_mentions.append(located_mention)
+            mentions_by_chunk.setdefault(located_mention.chunk_id, []).append(
+                located_mention
             )
 
     located_mentions.sort(

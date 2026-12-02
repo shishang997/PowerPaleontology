@@ -10,8 +10,10 @@
    - **Channel 1：Gemini 实体识别**
    - **Channel 2：GeoGPT 证据重排 + 按字段填充**
 2. 实体识别只保留 Gemini。GeoGPT 不再做目标实体识别。
-3. GeoGPT 不再做一次性的大 JSON 总结输出。它只在证据检索之后做重排，挑选最相关且具有上下文关系的文本，并按预先确定的字段结构逐个填充摘要和置信度。
+3. GeoGPT 不再做一次性的大 JSON 总结输出。它只在证据检索之后对 chunks 做 top-k 重排，并按预先确定的字段结构逐个选择相关 chunk / unit ID；程序端再根据 ID 回查原文并填入最终模板。
 4. 正文区间选择改为：从 `Introduction` 标题之后的下一个 heading 所在 block 开始，而不是从 `Introduction` 后的下一个普通 block 开始。
+5. is_anchor不以第一顺位确定，由Gemini提供线索。
+6. 结构调整，避免逻辑重合和冲突
 
 ## 2. 现状问题
 
@@ -43,7 +45,7 @@ flowchart LR
     B --> C[select_body_region]
     C --> D[build_chunks]
     D --> E[Gemini Files 实体识别]
-    E --> F[locate_mentions]
+    E --> F[locate_mentions<br/>用 anchor 上下文选位置]
     F --> G[build_scopes]
     G --> H[retrieve_evidence]
     H --> I[GeoGPT chunk 重排]
@@ -71,61 +73,218 @@ Channel 2:
 
 这样可以在 Gemini 可用网络下运行 Channel 1，在 GeoGPT 可用网络下运行 Channel 2。
 
-## 4. `scripts/` 目录调整
+## 4. `scripts/` 与 `packages/extraction/` 结构调整
 
-### 4.1 删除或废弃
+### 4.1 当前边界问题
 
-新通道稳定后删除以下入口和旧逻辑：
+当前 `scripts/` 与 `packages/extraction/` 的职责互相渗透：
+
+1. `scripts/main.py` 承担了完整业务编排、模型适配器生命周期、debug 文件路径和最终报告输出。
+2. `scripts/common.py` 同时承担环境加载、本地 package import、JSON 写盘、文档/chunk 序列化。它不是纯粹的公共工具层。
+3. `scripts/parse_document.py`、`scripts/build_chunks.py`、`scripts/write_report.py` 实际是生产阶段逻辑，而不是临时维护脚本。
+4. `scripts/select_body_region.py`、`scripts/locate_mentions.py`、`scripts/build_scopes.py`、`scripts/retrieve_evidence.py` 大多只是包函数的薄包装，造成了两个入口名字重复。
+5. `scripts/recognize_taxa.py` 与 `packages/extraction/taxon_recognition.py` 都包含 GeoGPT 实体识别相关流程和 prompt 逻辑。
+6. `scripts/build_chunks.py` 通过 `extraction.serialize_taxon_recognition_chunks` 依赖语义抽取包，导致文档分块被识别阶段需求耦合。
+7. `packages/extraction/body_region.py` 是文档切分逻辑，不是语义抽取契约，放在 extraction 包里边界不清。
+8. `packages/extraction/evidence_retrieval.py` 混合了三类内容：通用检索融合、领域证据模型、字段标签词典。
+9. `scripts/llm_swap_pipeline.py` 与 `scripts/01_llm_swap_pipeline.py`、`scripts/02_llm_swap_pipeline.py` 重复编排同一条路径。
+
+### 4.2 目标分层
+
+重构后采用以下依赖方向：
 
 ```text
-scripts/main.py
-scripts/llm_swap_pipeline.py
-scripts/01_llm_swap_pipeline.py
-scripts/02_llm_swap_pipeline.py
-scripts/recognize_taxa.py
-scripts/extract_taxa.py
+scripts  ->  pipeline  ->  document + extraction + adapters
+apps/worker -> pipeline
+extraction -> core + retrieval
+document -> core + mineru_adapter + chunking
+adapters -> core
 ```
 
-其中：
+各层职责如下：
 
-- `recognize_taxa.py` 属于 GeoGPT 实体识别，应整体删除；
-- `extract_taxa.py` 是 Gemini/GeoGPT 一次性完整 JSON 抽取，应被新的按字段填充流程替换；
-- `main.py` 不再作为唯一总入口。
+| 层 | 职责 | 禁止事项 |
+|---|---|---|
+| `packages/core` | 纯领域模型：`ParsedDocument`、`Block`、`Chunk`、坐标和页面 span | 不导入 LLM、CLI、文件 IO、数据库适配器 |
+| `packages/document` | PDF 解析、正文区间选择、chunk 构建、文档/chunk 溯源序列化 | 不导入 Gemini/GeoGPT 适配器，不做字段抽取 |
+| `packages/retrieval` | BM25、向量相似度、RRF 等通用检索原语 | 不理解属种、字段路径或 debug 文件 |
+| `packages/extraction` | 语义抽取契约：实体识别 schema、mention 定位、taxon scope、evidence pack、重排 schema、字段填充 schema、证据校验 | 不写 argparse、不写 debug JSON、不直接创建 HTTP client |
+| `packages/*_adapter` | 外部系统适配器：MinerU、Gemini、GeoGPT、embedding | 不做业务编排，不写报告 |
+| `packages/pipeline` | 两条通道的编排、stage state、adapter 生命周期、环境加载、报告写盘 | 不把业务规则复制到 pipeline；只调用 document/extraction/adapters |
+| `apps/worker` | 批量任务、队列、后台执行 | 不重复实现 stage 逻辑 |
+| `scripts/` | 本地开发入口和薄 CLI wrapper | 不包含 schema、prompt、解析器、报告模型或业务编排 |
 
-### 4.2 新入口
+### 4.3 目标目录结构
 
-建议使用可被 Python 正常导入的文件名：
+```text
+packages/
+  core/
+    src/powerpaleontology_core/
+      models.py
+
+  document/
+    src/powerpaleontology_document/
+      __init__.py
+      models.py          # MarkdownRegion
+      ingestion.py       # parse_document()
+      region.py          # select_body_region()
+      chunking.py        # build_chunks(), serialize_chunks()
+      provenance.py      # bbox/page span/block/chunk/document payload
+
+  retrieval/
+    src/powerpaleontology_retrieval/
+      lexical.py
+      semantic.py        # 如后续抽离
+      fusion.py          # RRF / hybrid ranking
+
+  extraction/
+    src/powerpaleontology_extraction/
+      __init__.py
+      recognition.py     # TaxonRecognition / target / warning / parser
+      mention_location.py
+      taxon_scope.py
+      evidence.py        # ChunkEvidenceUnit / EvidencePack / ScopeEvidenceRetriever
+      rerank.py          # GeoGPT 重排输入输出 schema 和 ID 校验
+      field_fill.py      # 单字段填充输入输出 schema 和合并逻辑
+      prompts.py         # 仍保留在 extraction 包中的 prompt builder
+      extraction_parser.py
+      validation.py
+
+  pipeline/
+    src/powerpaleontology_pipeline/
+      __init__.py
+      errors.py
+      bootstrap.py       # load_env / local package path
+      state.py           # stage path / atomic JSON state
+      io.py              # input path resolution
+      reporting.py
+      channels/
+        gemini_recognition.py
+        geogpt_rerank_fill.py
+
+  gemini_adapter/
+  geogpt_adapter/
+  embedding_adapter/
+  mineru_adapter/
+  chunking/
+```
+
+`packages/chunking` 仍保留为通用 chunker。`packages/document/chunking.py` 负责把它与正文区间、溯源序列化组合起来。
+
+### 4.4 文件迁移与删除
+
+| 当前文件 | 处理方式 |
+|---|---|
+| `scripts/common.py` | 拆分到 `pipeline/bootstrap.py`、`pipeline/state.py`、`pipeline/io.py`、`document/provenance.py` |
+| `scripts/parse_document.py` | 迁移为 `packages/document/ingestion.py` |
+| `scripts/select_body_region.py` | 删除；调用 `packages/document/region.py` |
+| `packages/extraction/body_region.py` | 迁移为 `packages/document/region.py` |
+| `scripts/build_chunks.py` | 迁移为 `packages/document/chunking.py` |
+| `extraction.serialize_taxon_recognition_chunks` | 迁移为通用 `document.serialize_chunks()`，不再叫 recognition chunks |
+| `scripts/locate_mentions.py` | 删除；pipeline 直接调用 `extraction.mention_location` |
+| `scripts/build_scopes.py` | 删除；pipeline 直接调用 `extraction.taxon_scope` |
+| `scripts/retrieve_evidence.py` | 删除；pipeline 直接调用 `extraction.evidence` |
+| `scripts/write_report.py` | 迁移为 `packages/pipeline/reporting.py` |
+| `scripts/main.py` | 删除；业务编排迁入 `packages/pipeline/channels/` |
+| `scripts/llm_swap_pipeline.py` | 删除；拆入两个 channel |
+| `scripts/01_llm_swap_pipeline.py` | 删除；被 Channel 1 替代 |
+| `scripts/02_llm_swap_pipeline.py` | 删除；被 Channel 2 替代 |
+| `scripts/recognize_taxa.py` | 删除；GeoGPT 实体识别不再保留 |
+| `scripts/extract_taxa.py` | 删除；一次性完整 JSON 抽取被 field fill 替代 |
+| `packages/extraction/evidence_retrieval.py` | 拆分：通用融合进 `retrieval`，领域 evidence 进 `extraction/evidence.py` |
+| `packages/extraction/taxon_recognition.py` | 拆分：识别 schema/parser 留在 `extraction`，chunk 序列化迁到 `document`，GeoGPT 实体识别 prompt 删除 |
+| `packages/extraction/parser.py` | 重命名为 `extraction_parser.py`，避免与 PDF parser 混淆 |
+
+### 4.5 新入口
+
+`scripts/` 只保留两个薄 CLI：
 
 ```text
 scripts/channel_01_gemini_recognition.py
 scripts/channel_02_geogpt_rerank_fill.py
 ```
 
-运行方式：
+示例：
 
 ```powershell
 python -m scripts.channel_01_gemini_recognition --pdf data/6.pdf --debug
 python -m scripts.channel_02_geogpt_rerank_fill --debug
 ```
 
-如果必须保留 `01_xxx.py`、`02_xxx.py` 这种数字开头文件名，也可以用脚本路径直接运行；但它们不适合作为普通 Python 模块导入。
+这两个文件只做参数解析和调用：
 
-### 4.3 保留的公共模块
-
-以下模块继续保留：
-
-```text
-scripts/common.py
-scripts/parse_document.py
-scripts/select_body_region.py
-scripts/build_chunks.py
-scripts/locate_mentions.py
-scripts/build_scopes.py
-scripts/retrieve_evidence.py
-scripts/write_report.py
+```python
+from powerpaleontology_pipeline.channels.gemini_recognition import run_channel
 ```
 
-`packages/geogpt_adapter` 继续保留，但只服务 Channel 2 的重排和字段填充。
+```python
+from powerpaleontology_pipeline.channels.geogpt_rerank_fill import run_channel
+```
+
+不建议保留 `01_xxx.py`、`02_xxx.py` 作为正式模块名，因为数字开头文件不适合正常 Python import。
+
+### 4.6 `packages/extraction/` 的具体约束
+
+`packages/extraction/` 重构后只保留语义抽取契约和纯领域服务：
+
+1. 可以定义 `TaxonRecognition`、`MentionLocation`、`TaxonScope`、`EvidencePack`、`GeoGPTRerankResult`、`FieldFillResult` 等 schema。
+2. 可以实现 mention 定位、scope 构建、字段候选校验、ID 回查校验和证据归属校验。
+3. 可以通过构造函数注入 `EmbeddingAdapter`、`GeminiCompleter`、`GeoGPTCompleter` 等协议。
+4. 不得导入 `scripts.*`。
+5. 不得使用 `data/output/debug` 这类固定路径。
+6. 不得直接创建 `httpx.Client`。
+7. 不得写最终报告。
+8. 不得知道 Channel 1 / Channel 2 的 CLI 参数。
+
+### 4.7 `packages/pipeline/` 的具体约束
+
+`packages/pipeline/` 只负责跨阶段协调：
+
+1. 创建和关闭 adapter；
+2. 组装 channel；
+3. 管理 stage 文件编号和路径；
+4. 原子写出中间 JSON；
+5. 调用 document / extraction 的领域服务；
+6. 校验两个通道之间的 state 接口；
+7. 生成最终报告。
+
+它不得复制或重写 document/extraction 内部逻辑。
+
+### 4.8 依赖与安装
+
+新增 package 后应补充对应 `pyproject.toml`：
+
+```text
+packages/document/pyproject.toml
+packages/pipeline/pyproject.toml
+```
+
+依赖关系：
+
+```text
+powerpaleontology-document:
+  powerpaleontology-core
+  powerpaleontology-mineru-adapter
+  powerpaleontology-chunking
+
+powerpaleontology-extraction:
+  powerpaleontology-core
+  powerpaleontology-retrieval
+
+powerpaleontology-pipeline:
+  powerpaleontology-document
+  powerpaleontology-extraction
+  powerpaleontology-gemini-adapter
+  powerpaleontology-geogpt-adapter
+  powerpaleontology-embedding-adapter
+```
+
+本地开发可以使用 editable install，或继续在根 `pyproject.toml` 的 `pythonpath` 中加入：
+
+```text
+packages/document/src
+packages/pipeline/src
+```
 
 ## 5. Channel 1：Gemini 实体识别
 
@@ -137,7 +296,7 @@ Channel 1 的职责只有实体识别，不做证据总结，不做最终字段�
 2. 选择正文区间，输出 `02_select_body_region.json`。
 3. 构建 chunks，输出 `03_build_chunks.json`。
 4. 将 `03_build_chunks.json` 上传到 Gemini Files。
-5. 调用 Gemini 识别目标实体。
+5. 调用 Gemini 识别目标实体，并要求每个 target 返回 anchor 上下文，即目标 `verbatim_name` 的前一句和后一句原文。
 6. 解析并校验识别结果，输出 `04_recognize_taxa.json`。
 
 ### 5.2 网络边界
@@ -155,6 +314,38 @@ Channel 1 只访问 Gemini。
 Gemini 实体识别失败时，Channel 1 直接失败并写出可诊断的错误。
 
 不建议在实体识别阶段回退到 GeoGPT，因为本方案明确要求 Gemini 是唯一实体识别通道。
+
+### 5.4 Gemini anchor 上下文
+
+Gemini 不返回 `chunk_id`、`char_start` 或 `char_end`。它只在每个 target 中额外返回一个 `anchor_context`，用于帮助本地定位这个目标在全文中的正式出现位置：
+
+```json
+{
+  "targets": [
+    {
+      "verbatim_name": "string",
+      "scientific_name": "string",
+      "taxon_level": "genus|subgenus|species|subspecies|variety|form|open_nomenclature",
+      "anchor_context": {
+        "preceding_sentence": "string",
+        "following_sentence": "string"
+      }
+    }
+  ]
+}
+```
+
+`anchor_context` 的规则如下：
+
+1. `preceding_sentence` 是目标 `verbatim_name` 所在句子之前的上一句原文。
+2. `following_sentence` 是目标 `verbatim_name` 所在句子之后的下一句原文。
+3. 两个字段都必须从 `03_build_chunks.json` 中逐字复制，不总结、不改写、不翻译、不规范化。
+4. 上下文不能包含 `verbatim_name` 本身。
+5. 如果目标位于文章开头或结尾，对应方向返回空字符串。
+6. 如果同一科学名在文中多次出现，Gemini 应选择其判断为正式处理或 dedicated treatment 的那一次出现来生成上下文。
+7. `anchor_context` 是可选字段。旧产物或模型未返回该字段时，保留当前“第一个精确匹配作为 anchor”的行为。
+
+`TaxonRecognitionTarget` 需要能保留 `anchor_context`，`TaxonMention` 不需要新增字段。上下文只用于本地 anchor 选择，不用于生成或替换原文。
 
 ## 6. Channel 2：GeoGPT 重排与字段填充
 
@@ -176,6 +367,8 @@ Channel 2 消费 Channel 1 的 JSON 产物，不再访问 Gemini。
 - 保留 `direct`、`scope_context`、`comparison` 分区；
 - 保留 `retrieval_score`、`chunk_id`、`unit_id`、页码和坐标。
 
+`locate_mentions` 仍然使用 `verbatim_name` 做本地精确匹配。Gemini 返回的 `anchor_context` 只用于在多个候选出现位置中选择 `is_anchor = true` 的那一处。
+
 ### 6.2 GeoGPT 重排阶段
 
 在 `retrieve_evidence` 之后新增一个重排阶段，输出：
@@ -193,17 +386,25 @@ Channel 2 消费 Channel 1 的 JSON 产物，不再访问 Gemini。
 - `comparison_evidence`；
 - `retrieval_score`。
 
-GeoGPT 的重排输出只要求返回少量 ID 和置信度，不要求返回大段原文：
+GeoGPT 的重排输出只要求返回少量 ID 和置信度，不要求返回大段原文。
+
+`top_k` 由配置控制。GeoGPT 可以只返回一个 chunk，也可以返回多个 chunks。如果返回多个 chunks，每个 returned chunk 都必须带有自己的置信度：
 
 ```json
 {
   "scope_id": "scope-xxxx",
-  "ordered_chunk_ids": [
-    "document-chunk-0010",
-    "document-chunk-0011"
-  ],
-  "overall_confidence": "high | medium | low",
-  "confidence_reason": "selected chunks form a contiguous material and description context"
+  "reranked_chunks": [
+    {
+      "rank": 1,
+      "chunk_id": "document-chunk-0010",
+      "confidence": "high | medium | low"
+    },
+    {
+      "rank": 2,
+      "chunk_id": "document-chunk-0011",
+      "confidence": "high | medium | low"
+    }
+  ]
 }
 ```
 
@@ -213,29 +414,12 @@ GeoGPT 的重排输出只要求返回少量 ID 和置信度，不要求返回大
 2. 重复 `chunk_id` 去重；
 3. 未知 `chunk_id` 丢弃并写 warning；
 4. 缺失或非法输出时回退到检索阶段已有排序；
-5. 回退时标记 `rerank_fallback = true`，并降低置信度；
-6. 相邻 `chunk_seq` 的 chunks 合并为上下文组。
+5. 输出数量超过 `top_k` 时只保留前 `top_k` 个；
+6. 回退时标记 `rerank_fallback = true`，该次重排置信度置为 `low`。
 
 重排结果不应让 GeoGPT 重新生成原文。最终用于字段填充的文本仍必须从 `03_build_chunks.json` 中按 `chunk_id` 反查，保证溯源。
 
-### 6.3 上下文组
-
-GeoGPT 给出排序后，程序端根据 `chunk_seq` 构建上下文组：
-
-```text
-group-1: chunk-0010, chunk-0011, chunk-0012
-group-2: chunk-0020
-group-3: chunk-0030, chunk-0031
-```
-
-一个上下文组应尽量满足：
-
-1. `chunk_seq` 连续；
-2. 属于同一个 scope；
-3. 包含 direct evidence 或高相关 scope context；
-4. 不为了凑长度而跨入下一个目标 scope。
-
-`direct_evidence` 不应因为重排而丢失。重排阶段可以调整顺序和补充上下文，但不能把原本字段标签命中的证据排除出候选集。
+`direct_evidence` 不应因为重排而丢失。重排阶段可以调整顺序，但不能把原本字段标签命中的证据排除出候选集。
 
 ## 7. 按字段填充，而不是一次性输出 JSON
 
@@ -256,7 +440,7 @@ group-3: chunk-0030, chunk-0031
 
 1. `scientific_name` 与 `taxon_level` 可从 Gemini 识别结果和 scope 直接复制，不由 GeoGPT 生成；
 2. `synonymy` 继续从识别阶段已保存的 synonymy/history 注入；
-3. `taxonomic_classification.*` 与 `descriptions.*` 由 GeoGPT 按字段填充。
+3. `taxonomic_classification.*` 与 `descriptions.*` 由 GeoGPT 按字段选择相关 ID；程序端回查原文后填入最终模板。
 
 ### 7.2 单字段请求
 
@@ -265,27 +449,26 @@ group-3: chunk-0030, chunk-0031
 1. 当前目标名称；
 2. 当前字段名，例如 `material`、`diagnosis`、`occurrence`；
 3. 当前字段允许的标签别名；
-4. 与该字段相关的重排上下文组；
+4. 与该字段相关的候选 chunk / unit ID；
 5. 空值规则和证据规则。
 
-GeoGPT 的输出模板应尽量小：
+prompt 中可以呈现本地候选 chunk 的文本，但模型输出只允许返回 ID 和置信度，不允许复制长原文。
+
+GeoGPT 的字段级输出也不应包含长原文。`value` 不再是文本数组，而是 ID 引用列表；evidence 只需要 `unit_id`，不需要输出 `quote`。程序端根据这些 ID 回查原文，再填入现有最终输出模板：
 
 ```json
 {
   "field_path": "record.descriptions.material",
   "status": "filled | empty",
-  "value": [
-    "One specimen (ZPAL V.48/10), poorly preserved internal mold ..."
-  ],
-  "evidence": [
+  "value_refs": [
     {
-      "chunk_id": "document-chunk-0010",
-      "unit_id": "unit-xxxx",
-      "quote": "One specimen (ZPAL V.48/10) ..."
+      "chunk_id": "document-chunk-0010"
     }
   ],
-  "confidence": "high | medium | low",
-  "confidence_reason": "direct material evidence is present and quote matches exactly"
+  "evidence_unit_ids": [
+    "unit-xxxx"
+  ],
+  "confidence": "high | medium | low"
 }
 ```
 
@@ -293,10 +476,12 @@ GeoGPT 的输出模板应尽量小：
 
 1. `field_path` 必须等于本次请求的字段；
 2. 不允许模型返回其他字段；
-3. `chunk_id` 和 `unit_id` 必须来自当前 evidence pack；
-4. `quote` 必须能在对应 chunk 文本中找到；
+3. `value_refs.chunk_id` 和 `evidence_unit_ids` 必须来自当前 evidence pack；
+4. 每个 `unit_id` 必须能反查到真实 chunk 文本和坐标；
 5. JSON 解析失败时，该字段置空并写 warning；
 6. 不允许一个字段失败导致整个目标失败。
+
+回查成功后，程序端根据 `unit_id` 找到对应的 `chunk_id`、`quote`、页码和坐标，并填充现有 `TaxonExtraction` 的 evidence 结构。也就是说，GeoGPT 只负责选择 ID 和给出置信度；长原文由本地数据回查生成，不由模型重复输出。
 
 ### 7.3 减少无效调用
 
@@ -306,7 +491,7 @@ GeoGPT 的输出模板应尽量小：
 
 1. `direct_evidence` 中已有该字段命中；
 2. 混合检索返回了与该字段关键词相关的候选；
-3. 重排后的上下文组包含该字段相关文本。
+3. 重排后的 chunk 候选包含该字段相关文本。
 
 没有候选证据的字段直接置为 `null`，并记录：
 
@@ -376,18 +561,13 @@ GeoGPT 的输出模板应尽量小：
 
 ```json
 {
-  "confidence": "high | medium | low",
-  "confidence_reason": "..."
+  "confidence": "high | medium | low"
 }
 ```
 
-建议初始判定规则：
+第一版不预设复杂判定条件。GeoGPT 自行评价当前字段应属于 `high`、`medium` 还是 `low`。程序端只要求输出值必须是这三个枚举之一。
 
-| 置信度 | 条件 |
-|---|---|
-| high | direct evidence 命中，quote 完整且能精确定位 |
-| medium | scope context 命中，但缺少 direct evidence 或上下文组不完整 |
-| low | 只有 comparison evidence、重排回退、quote 模糊或模型输出被拒绝 |
+后续如果实际运行显示这种主观评价不够稳定，再增加显式规则或阈值。在那之前，方案不把置信度绑定到 direct evidence、scope context 或 comparison evidence 的固定组合。
 
 ### 8.2 目标级置信度
 
@@ -410,7 +590,7 @@ GeoGPT 的输出模板应尽量小：
 2. GeoGPT 重排失败并回退；
 3. 任一核心描述字段为 low confidence；
 4. 单字段 JSON 解析失败；
-5. quote 无法在原文中定位。
+5. GeoGPT 返回的 chunk ID 或 unit ID 无法在本地回查。
 
 置信度结果不应覆盖抽取值，只作为审查信号写入报告。
 
@@ -490,11 +670,13 @@ packages/extraction/src/powerpaleontology_extraction/body_region.py
 新增：
 
 ```text
+packages/pipeline/src/powerpaleontology_pipeline/channels/gemini_recognition.py
+packages/pipeline/src/powerpaleontology_pipeline/channels/geogpt_rerank_fill.py
 scripts/channel_01_gemini_recognition.py
 scripts/channel_02_geogpt_rerank_fill.py
 ```
 
-先让 Channel 2 临时复用旧的最终抽取逻辑，保证输入输出文件打通。
+先让 Channel 2 临时复用旧的最终抽取逻辑，保证输入输出文件打通。`scripts/` 中的文件只保留参数解析和 channel 调用。
 
 验收：
 
@@ -503,22 +685,49 @@ scripts/channel_02_geogpt_rerank_fill.py
 3. 两条通道可以通过 JSON 文件衔接；
 4. 旧 `main.py` 和旧 llm_swap 入口进入待删除状态。
 
+### Phase 2.5：Gemini anchor 上下文
+
+修改：
+
+```text
+scripts/channel_01_gemini_recognition.py
+packages/extraction/src/powerpaleontology_extraction/taxon_recognition.py
+packages/extraction/src/powerpaleontology_extraction/mention_location.py
+```
+
+实现：
+
+1. 扩展 Gemini prompt，要求 target 返回 `anchor_context.preceding_sentence` 和 `anchor_context.following_sentence`。
+2. 扩展 `TaxonRecognitionTarget`，把这两个上下文字段保留到 `04_recognize_taxa.json`。
+3. 扩展 `locate_mentions()`：先枚举所有 `verbatim_name` 的精确匹配候选，再对每个候选计算本地上一句和下一句，并归一化空白后与 `anchor_context` 比较。
+4. 如果存在上下文匹配的候选，按阅读顺序选择第一个候选作为 anchor；其他候选保持 `is_anchor = false`。
+5. 如果上下文无法匹配，回退到当前的第一个精确匹配，并写 `anchor_context_not_matched` warning。
+6. 如果存在多个上下文匹配候选，选择阅读顺序第一个，并写 `anchor_context_ambiguous` warning。
+7. 不让模型返回或修改 `char_start`、`char_end`、`chunk_id` 或原文。
+
+验收：
+
+1. 旧版 `04_recognize_taxa.json` 没有 `anchor_context` 时仍能继续运行；
+2. 有 `anchor_context` 时能跳过非正式出现位置，选择上下文匹配的正式位置；
+3. 上下文匹配失败不会中断流程，只会回退并记录 warning；
+4. `TaxonMention` 的 schema 不因该需求扩展。
+
 ### Phase 3：新增 GeoGPT 重排
 
 新增：
 
 ```text
 packages/extraction/src/powerpaleontology_extraction/rerank.py
-scripts/rerank_context.py
+packages/pipeline/src/powerpaleontology_pipeline/channels/geogpt_rerank_fill.py
 ```
 
-或先放在 scripts 层，验证稳定后再下沉到 extraction 包。
+`rerank.py` 只定义 schema、过滤规则和校验逻辑；GeoGPT 调用和 stage 写盘放在 pipeline channel 中。
 
 验收：
 
 1. GeoGPT 只返回 chunk ID 排序和置信度；
 2. 不返回大段原文；
-3. 程序端校验 scope、chunk ID 和上下文连续性；
+3. 程序端校验 scope、rank、top_k 和 chunk ID；
 4. 输出 `08_geogpt_rerank.json`。
 
 ### Phase 4：替换一次性 JSON 抽取
@@ -527,8 +736,10 @@ scripts/rerank_context.py
 
 ```text
 packages/extraction/src/powerpaleontology_extraction/field_fill.py
-scripts/fill_fields.py
+packages/pipeline/src/powerpaleontology_pipeline/channels/geogpt_rerank_fill.py
 ```
+
+`field_fill.py` 只定义单字段请求、响应、校验和合并逻辑；循环调用和 stage 写盘放在 pipeline channel 中。
 
 验收：
 
@@ -553,6 +764,35 @@ scripts/extract_taxa.py
 
 同时更新 README、docs 和测试中的入口说明。
 
+### Phase 6：迁移最终目录结构
+
+完成上述行为重构后，执行结构迁移：
+
+```text
+scripts/common.py                 -> packages/pipeline/... + packages/document/provenance.py
+scripts/parse_document.py         -> packages/document/ingestion.py
+packages/extraction/body_region.py -> packages/document/region.py
+scripts/build_chunks.py           -> packages/document/chunking.py
+scripts/write_report.py           -> packages/pipeline/reporting.py
+```
+
+同时：
+
+1. 新增 `packages/document/pyproject.toml` 和 `packages/pipeline/pyproject.toml`；
+2. 更新根 `pyproject.toml` 的 `pythonpath`；
+3. 将 `extraction.serialize_taxon_recognition_chunks` 替换为 `document.serialize_chunks`；
+4. 拆分 `packages/extraction/evidence_retrieval.py`；
+5. 删除 `scripts/select_body_region.py`、`scripts/locate_mentions.py`、`scripts/build_scopes.py`、`scripts/retrieve_evidence.py`；
+6. 确认 `scripts/` 只剩两个 thin CLI。
+
+验收：
+
+1. `scripts.*` 不再被 `packages.*` 导入；
+2. `packages/document` 不导入 Gemini/GeoGPT；
+3. `packages/extraction` 不写文件；
+4. `packages/pipeline` 不复制领域规则；
+5. 全部测试和两条通道 CLI 可运行。
+
 ## 11. 测试计划
 
 ### 11.1 正文区间测试
@@ -575,13 +815,17 @@ References
 3. `References` 不进入 region；
 4. `start_char` 指向 `Material and methods`。
 
-### 11.2 Gemini 识别测试
+### 11.2 Gemini 识别与 anchor 上下文测试
 
 使用 fake Gemini Files adapter 验证：
 
 1. 上传的是 `03_build_chunks.json`；
 2. 返回目标能解析为 `TaxonRecognition`；
-3. 不调用 GeoGPT。
+3. `anchor_context` 能保留到 `TaxonRecognitionTarget`；
+4. 同名多个出现时，`locate_mentions` 选择上下文匹配的位置标记 `is_anchor = true`；
+5. 上下文无法匹配时回退到首个精确匹配并写 warning；
+6. 缺失 `anchor_context` 时保持旧的首次精确匹配行为；
+7. 不调用 GeoGPT。
 
 ### 11.3 GeoGPT 重排测试
 
@@ -590,8 +834,8 @@ References
 1. 正常排序时按 GeoGPT 顺序输出；
 2. 未知 chunk ID 被丢弃；
 3. 非法输出回退到检索排序；
-4. 回退时置信度降低；
-5. 相邻 chunk 被合并为上下文组。
+4. 回退时重排结果标记为 `low`；
+5. 超过 `top_k` 的输出被截断。
 
 ### 11.4 字段填充测试
 
@@ -599,7 +843,7 @@ References
 
 1. 一次只请求一个字段；
 2. `field_path` 不匹配时拒绝；
-3. quote 不在原文时拒绝；
+3. chunk ID 或 unit ID 不在当前 evidence pack 时拒绝；
 4. 单字段 JSON 失败不影响其他字段；
 5. 合并后的结果能通过 `TaxonExtraction` 校验。
 
@@ -610,11 +854,13 @@ References
 1. 实体识别只有 Gemini 一个入口；
 2. GeoGPT 不再参与实体识别；
 3. GeoGPT 不再一次性输出完整总结 JSON；
-4. GeoGPT 的职责限定为重排 chunks、选择上下文组、按字段填充摘要和置信度；
+4. GeoGPT 的职责限定为重排 chunks、选择 chunk / unit ID、评价置信度；
 5. 每个字段都有独立失败状态，不会因单字段失败导致整篇文档失败；
 6. 每个非空字段都有可溯源 evidence；
 7. Channel 1 与 Channel 2 可以在不同网络环境中分别运行；
-8. 正文区间从 `Introduction` 后的第一个 heading block 开始。
+8. 正文区间从 `Introduction` 后的第一个 heading block 开始；
+9. Gemini 只返回 target 的 anchor 上下文，不返回 `chunk_id`、`char_start` 或 `char_end`；
+10. `TaxonMention.is_anchor` 仍由本地定位确定，并优先使用上下文匹配结果。
 
 ## 13. 风险与控制
 
@@ -622,9 +868,10 @@ References
 |---|---|
 | 字段逐个调用会增加请求数 | 只对有候选证据的字段调用；可按 `scope_id + field_path + evidence_hash` 缓存 |
 | GeoGPT 重排仍可能输出非法 JSON | 只要求返回 ID 列表；失败时回退检索顺序并降低置信度 |
-| 上下文组可能跨目标 | 程序端禁止跨 scope；相邻性只能在当前 scope 内判断 |
+| ID 引用可能跨目标 | 程序端禁止跨 scope；ID 必须能在当前 evidence pack 中回查 |
 | Gemini 识别结果变化会影响后续阶段 | 修改正文区间后必须重新运行 Channel 1 和 Channel 2 |
-| 置信度评价本身不稳定 | GeoGPT 只给评价，程序端仍使用 evidence 命中情况做硬校验 |
+| Gemini 返回的 anchor 上下文可能复制错误 | 上下文只用于选择 anchor，不用于生成原文；本地匹配失败时回退首个精确匹配并写 warning |
+| 置信度评价主观 | 第一版由 GeoGPT 自行输出枚举值；后续需要时再补充显式规则 |
 
 ## 14. 推荐默认策略
 
@@ -634,6 +881,7 @@ References
 2. GeoGPT 重排失败时回退检索顺序，不中断流程；
 3. 字段填充失败时字段置空，不中断目标；
 4. `low confidence` 只标记 `needs_review`，不自动删除结果；
-5. 先对 `DESCRIPTION_FIELDS` 逐字段调用，验证稳定后再扩展到全部阶元字段。
+5. 先对 `DESCRIPTION_FIELDS` 逐字段调用，验证稳定后再扩展到全部阶元字段；
+6. Gemini 的 `anchor_context` 只用于本地 anchor 选择，匹配失败时回退首个精确匹配。
 
 这样可以优先解决当前最大的问题：GeoGPT 一次性大 JSON 输出不稳定。

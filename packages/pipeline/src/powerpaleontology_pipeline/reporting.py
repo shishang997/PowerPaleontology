@@ -10,7 +10,7 @@ from powerpaleontology_extraction import (
     TaxonScopeCollection,
 )
 
-from .common import write_json_atomic
+from .state import write_json_atomic
 
 
 def write_report(
