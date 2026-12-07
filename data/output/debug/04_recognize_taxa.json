@@ -1,257 +1,257 @@
 {
-  "document_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2",
+  "document_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e",
   "targets": [
     {
       "scientific_name": "Neoliothyrina",
       "taxon_level": "genus",
       "verbatim_name": "Genus Neoliothyrina Sahni, 1925",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0001"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0001"
     },
     {
       "scientific_name": "Neoliothyrina nakremi",
       "taxon_level": "species",
       "verbatim_name": "Neoliothyrina nakremi Bitner sp. nov.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0003"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0003"
     },
     {
       "scientific_name": "Aporrhais",
       "taxon_level": "genus",
       "verbatim_name": "Genus Aporrhais Costa, 1778",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0025"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0023"
     },
     {
       "scientific_name": "Aporrhais cf. gracilis",
       "taxon_level": "species",
       "verbatim_name": "Aporrhais cf. gracilis Koenen, 1885",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0027"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0025"
     },
     {
       "scientific_name": "Globularia",
       "taxon_level": "genus",
       "verbatim_name": "Genus Globularia Swainson, 1840",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0038"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0037"
     },
     {
       "scientific_name": "Globularia isfjordensis",
       "taxon_level": "species",
       "verbatim_name": "Globularia isfjordensis (Vonderbank, 1970)",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0040"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0039"
     },
     {
       "scientific_name": "Ellipsoscapha",
       "taxon_level": "genus",
       "verbatim_name": "Ellipsoscapha Stephenson, 1941",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0057"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0056"
     },
     {
       "scientific_name": "Ellipsoscapha sp.",
       "taxon_level": "species",
       "verbatim_name": "Ellipsoscapha sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0059"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0058"
     },
     {
       "scientific_name": "Solemya",
       "taxon_level": "genus",
       "verbatim_name": "Genus Solemya Lamarck, 1818",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0074"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0071"
     },
     {
       "scientific_name": "Solemya sp.",
       "taxon_level": "species",
       "verbatim_name": "Solemya sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0076"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0073"
     },
     {
-      "scientific_name": "Nucula",
+      "scientific_name": "?Nucula",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Nucula Lamarck, 1799",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0087"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0081"
     },
     {
-      "scientific_name": "Nucula sp.",
+      "scientific_name": "?Nucula sp.",
       "taxon_level": "species",
       "verbatim_name": "?Nucula sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0089"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0083"
     },
     {
-      "scientific_name": "Malletia",
+      "scientific_name": "?Malletia",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Malletia Des Moulins, 1832",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0098"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0092"
     },
     {
-      "scientific_name": "Malletia sp.",
+      "scientific_name": "?Malletia sp.",
       "taxon_level": "species",
       "verbatim_name": "?Malletia sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0100"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0094"
     },
     {
       "scientific_name": "Neilonella",
       "taxon_level": "genus",
       "verbatim_name": "Genus Neilonella Dall, 1881",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0107"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0101"
     },
     {
       "scientific_name": "Neilonella sp.",
       "taxon_level": "species",
       "verbatim_name": "Neilonella sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0109"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0103"
     },
     {
       "scientific_name": "Yoldiella",
       "taxon_level": "genus",
       "verbatim_name": "Genus Yoldiella Verrill and Bush, 1897",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0116"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0110"
     },
     {
       "scientific_name": "Yoldiella spitsbergensis",
       "taxon_level": "species",
       "verbatim_name": "Yoldiella spitsbergensis Amano sp. nov.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0118"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0112"
     },
     {
-      "scientific_name": "Mytilus",
+      "scientific_name": "?Mytilus",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Mytilus Linnaeus, 1758",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0145"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0127"
     },
     {
-      "scientific_name": "Mytilus hauniensis",
+      "scientific_name": "?Mytilus hauniensis",
       "taxon_level": "species",
       "verbatim_name": "?Mytilus hauniensis (Rosenkrantz, 1920)",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0147"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0127"
     },
     {
-      "scientific_name": "Musculus",
+      "scientific_name": "?Musculus",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Musculus Röding, 1798",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0155"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0135"
     },
     {
-      "scientific_name": "Musculus sp.",
+      "scientific_name": "?Musculus sp.",
       "taxon_level": "species",
       "verbatim_name": "?Musculus sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0157"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0137"
     },
     {
       "scientific_name": "Inoperna",
       "taxon_level": "genus",
       "verbatim_name": "Genus Inoperna Conrad, 1875",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0164"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0144"
     },
     {
       "scientific_name": "Inoperna plenicostata",
       "taxon_level": "species",
       "verbatim_name": "Inoperna plenicostata (Anderson, 1970)",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0167"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0147"
     },
     {
       "scientific_name": "Rhacothyas",
       "taxon_level": "genus",
       "verbatim_name": "Genus Rhacothyas Åström and Oliver in Åström et al., 2017",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0178"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0160"
     },
     {
       "scientific_name": "Rhacothyas spitzbergensis",
       "taxon_level": "species",
       "verbatim_name": "Rhacothyas spitzbergensis (Anderson, 1970)",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0180"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0162"
     },
     {
-      "scientific_name": "Pleuromya",
+      "scientific_name": "?Pleuromya",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Pleuromya Agassiz, 1842",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0195"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0178"
     },
     {
-      "scientific_name": "Pleuromya sp.",
+      "scientific_name": "?Pleuromya sp.",
       "taxon_level": "species",
       "verbatim_name": "?Pleuromya sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0197"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0180"
     },
     {
-      "scientific_name": "Arctica",
+      "scientific_name": "?Arctica",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Arctica Schumacher, 1817",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0207"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0190"
     },
     {
-      "scientific_name": "Arctica sp.",
+      "scientific_name": "?Arctica sp.",
       "taxon_level": "species",
       "verbatim_name": "?Arctica sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0209"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0192"
     },
     {
-      "scientific_name": "Tellina",
+      "scientific_name": "?Tellina",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Tellina Linnaeus, 1758",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0220"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0203"
     },
     {
-      "scientific_name": "Tellina sp.",
+      "scientific_name": "?Tellina sp.",
       "taxon_level": "species",
       "verbatim_name": "?Tellina sp.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0222"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0205"
     },
     {
       "scientific_name": "Xylophagella",
       "taxon_level": "genus",
       "verbatim_name": "Genus Xylophagella Meek, 1864",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0235"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0218"
     },
     {
       "scientific_name": "Xylophagella littlei",
       "taxon_level": "species",
       "verbatim_name": "Xylophagella littlei Hryniewicz sp. nov.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0237"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0220"
     },
     {
       "scientific_name": "Cyrtodaria",
       "taxon_level": "genus",
       "verbatim_name": "Genus Cyrtodaria Reuss, 1801",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0255"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0237"
     },
     {
       "scientific_name": "Cyrtodaria aff. rutupiensis",
       "taxon_level": "species",
       "verbatim_name": "Cyrtodaria aff. rutupiensis (Morris, 1852)",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0257"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0239"
     },
     {
-      "scientific_name": "Capitulum",
+      "scientific_name": "?Capitulum",
       "taxon_level": "genus",
       "verbatim_name": "Genus ?Capitulum Gray, 1825",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0271"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0253"
     },
     {
-      "scientific_name": "Capitulum lailae",
+      "scientific_name": "?Capitulum lailae",
       "taxon_level": "species",
       "verbatim_name": "?Capitulum lailae (Gripp, 1927)",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0273"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0255"
     },
     {
       "scientific_name": "Protomunida",
       "taxon_level": "genus",
       "verbatim_name": "Genus Protomunida Beurlen, 1930",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0288"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0269"
     },
     {
       "scientific_name": "Protomunida spitzbergica",
       "taxon_level": "species",
       "verbatim_name": "Protomunida spitzbergica (Gripp, 1927)",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0295"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0277"
     },
     {
       "scientific_name": "Valamunida",
       "taxon_level": "genus",
       "verbatim_name": "Genus Valamunida Klompmaker and Robins nov.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0310"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0294"
     },
     {
       "scientific_name": "Valamunida haeggi",
       "taxon_level": "species",
       "verbatim_name": "Valamunida haeggi Klompmaker and Robins sp. nov.",
-      "anchor_chunk_id": "7d639ad594ac96dc5d66d13cbe7d0b20b4eb31e9287325f6259d7c904fa4b1c2-chunk-0317"
+      "anchor_chunk_id": "32096f2d3f8dd7d76fab840132756ce450aedcdc20f12be6e604d05f32c8703e-chunk-0301"
     }
   ],
   "synonymy_and_history": [],

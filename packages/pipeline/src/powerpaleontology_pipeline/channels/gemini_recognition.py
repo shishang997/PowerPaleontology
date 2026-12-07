@@ -7,6 +7,7 @@ from typing import Any, Protocol
 from powerpaleontology_document import (
     build_chunks,
     parse_document,
+    parse_document_json,
     select_body_region,
 )
 from powerpaleontology_document.provenance import document_payload
@@ -115,22 +116,33 @@ def recognize_taxa_with_gemini_files(
 
 def run_gemini_recognition(
     *,
-    pdf_path: Path,
+    document_json_path: Path | None = None,
+    pdf_path: Path | None = None,
     debug: bool,
     debug_dir: Path = DEFAULT_DEBUG_DIR,
     gemini_adapter: GeminiFilesJSONAdapter | None = None,
 ) -> TaxonRecognition:
-    """Run parse, body-region, chunking and Gemini recognition stages."""
+    """Run parse, body-region, chunking and Gemini recognition stages.
+
+    Prefer ``document_json_path`` for the local MinerU JSON workflow.  The
+    legacy ``pdf_path`` argument remains available for remote MinerU results.
+    """
 
     load_env(ROOT / ".env")
     stage_paths = _stage_paths(debug_dir)
+    if (document_json_path is None) == (pdf_path is None):
+        raise ValueError("Provide exactly one of document_json_path or pdf_path")
 
     def save_stage(stage: str, payload: Any) -> None:
         if debug:
             write_json_atomic(stage_paths[stage], payload)
 
     try:
-        document = parse_document(pdf_path)
+        if document_json_path is not None:
+            document = parse_document_json(document_json_path)
+        else:
+            assert pdf_path is not None
+            document = parse_document(pdf_path)
     except Exception as error:
         raise PipelineError("parse_document", error) from error
     save_stage("parse_document", document_payload(document))

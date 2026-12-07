@@ -711,7 +711,181 @@ def run_geogpt_rerank_fill(
         f"{Path(document_source_path).name}.full_extraction.json"
     )
     return write_report(
-        pdf_path=Path(document_source_path),
+        source_path=Path(document_source_path),
+        document_id=recognition.document_id,
+        title=document_title,
+        recognition=recognition,
+        location=location,
+        scopes=scopes,
+        evidence_packs=evidence_packs,
+        extraction_results=extraction_results,
+        extraction_failures=extraction_failures,
+        report_path=report_path,
+    )
+
+
+def run_geogpt_rerank_fill_from_stage07(
+    *,
+    debug: bool,
+    debug_dir: Path = DEFAULT_DEBUG_DIR,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+    top_k: int = 5,
+    field_top_k: int = 6,
+    geogpt_adapter: GeoGPTStringAdapter | None = None,
+) -> dict[str, Any]:
+    """Resume GeoGPT rerank/fill from persisted stage 05-07 outputs."""
+
+    load_env(ROOT / ".env")
+    stage_paths = _stage_paths(debug_dir)
+
+    def save_stage(stage: str, payload: Any) -> None:
+        if debug:
+            write_json_atomic(stage_paths[stage], payload)
+
+    def run_stage(stage: str, function):
+        try:
+            return function()
+        except Exception as error:
+            raise PipelineError(stage, error) from error
+
+    def load_json(path: Path) -> Any:
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    chunks, chunk_items = run_stage(
+        "load_chunks",
+        lambda: _load_chunks_json(debug_dir / "03_build_chunks.json"),
+    )
+    block_types = {
+        item["chunk_id"]: item["block_type"]
+        for item in chunk_items
+    }
+    recognition = run_stage(
+        "load_recognition",
+        lambda: _load_recognition(debug_dir / "04_recognize_taxa.json"),
+    )
+    document_source_path, document_title = run_stage(
+        "load_document_metadata",
+        lambda: _load_document_metadata(debug_dir / "01_parse_document.json"),
+    )
+    location = run_stage(
+        "load_location",
+        lambda: locate_mentions(
+            recognition=recognition,
+            chunks=chunks,
+            block_types=block_types,
+        ).model_validate(load_json(stage_paths["locate_mentions"])),
+    )
+    scopes = run_stage(
+        "load_scopes",
+        lambda: build_taxon_scopes(
+            location=location,
+            chunk_items=chunk_items,
+        ).model_validate(load_json(stage_paths["build_scopes"])),
+    )
+    evidence_payload = load_json(stage_paths["retrieve_evidence"])
+    evidence_packs = run_stage(
+        "load_evidence_packs",
+        lambda: [
+            EvidencePack.model_validate(pack)
+            for pack in evidence_payload["evidence_packs"]
+        ],
+    )
+
+    chunks_by_id = {chunk.chunk_id: chunk for chunk in chunks}
+    adapter_context = (
+        None if geogpt_adapter is not None
+        else GeoGPTHTTPAdapter(config=GeoGPTConfig.from_env())
+    )
+    active_adapter = geogpt_adapter or adapter_context
+    rerank_results: list[dict[str, Any]] = []
+    rerank_warnings: list[dict[str, Any]] = []
+    extraction_results: list[dict[str, Any]] = []
+    extraction_failures: list[dict[str, Any]] = []
+    field_fill_results: list[dict[str, Any]] = []
+    try:
+        for scope, evidence_pack in zip(
+            scopes.scopes,
+            evidence_packs,
+            strict=True,
+        ):
+            rerank, warnings = run_stage(
+                "geogpt_rerank",
+                lambda scope=scope, evidence_pack=evidence_pack: _rerank_scope(
+                    geogpt_adapter=active_adapter,
+                    scope=scope,
+                    evidence_pack=evidence_pack,
+                    chunks_by_id=chunks_by_id,
+                    top_k=top_k,
+                ),
+            )
+            rerank_results.append(rerank)
+            rerank_warnings.extend(
+                {
+                    "document_id": scope.document_id,
+                    "scope_id": scope.scope_id,
+                    **warning,
+                }
+                for warning in warnings
+            )
+
+            field_results: list[FieldFillResult] = []
+            for field_name in DESCRIPTION_FIELDS:
+                field_result, failure, errors = run_stage(
+                    "field_fill",
+                    lambda scope=scope, evidence_pack=evidence_pack, field_name=field_name: _fill_field(
+                        geogpt_adapter=active_adapter,
+                        scope=scope,
+                        evidence_pack=evidence_pack,
+                        field_name=field_name,
+                        field_top_k=field_top_k,
+                    ),
+                )
+                field_results.append(field_result)
+                if failure:
+                    extraction_failures.append(failure)
+                errors.extend([])
+            field_fill_results.extend(
+                field_result.model_dump(mode="json")
+                for field_result in field_results
+            )
+
+            try:
+                extraction = _build_extraction(
+                    scope=scope,
+                    recognition=recognition,
+                    evidence_pack=evidence_pack,
+                    chunks_by_id=chunks_by_id,
+                    field_results=field_results,
+                )
+                extraction_results.append(extraction.model_dump(mode="json"))
+            except Exception as error:
+                extraction_failures.append(
+                    {
+                        "document_id": scope.document_id,
+                        "scope_id": scope.scope_id,
+                        "target_scientific_name": scope.target_scientific_name,
+                        "field_path": "record",
+                        "errors": [str(error)],
+                    }
+                )
+    finally:
+        if adapter_context is not None:
+            adapter_context.close()
+
+    save_stage("geogpt_rerank", {"reranks": rerank_results, "warnings": rerank_warnings})
+    save_stage(
+        "field_fills",
+        {
+            "field_fills": field_fill_results,
+            "failures": extraction_failures,
+        },
+    )
+
+    report_path = output_dir / (
+        f"{Path(document_source_path).name}.full_extraction.json"
+    )
+    return write_report(
+        source_path=Path(document_source_path),
         document_id=recognition.document_id,
         title=document_title,
         recognition=recognition,

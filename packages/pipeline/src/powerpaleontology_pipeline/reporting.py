@@ -15,7 +15,7 @@ from .state import write_json_atomic
 
 def write_report(
     *,
-    pdf_path: Path,
+    source_path: Path,
     document_id: str,
     title: str | None,
     recognition: TaxonRecognition,
@@ -32,7 +32,7 @@ def write_report(
     report: dict[str, Any] = {
         "version": 1,
         "status": "completed_with_failures" if has_failures else "success",
-        "pdf_path": str(pdf_path),
+        "source_path": str(source_path),
         "document_id": document_id,
         "title": title,
         "counts": {

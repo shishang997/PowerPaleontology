@@ -121,6 +121,7 @@ class GeoGPTHTTPAdapter:
                 self.config.send_message_path,
                 json=payload,
                 headers=headers,
+            timeout=self.config.timeout_seconds,
             ) as response:
                 if response.status_code >= 400:
                     response.read()

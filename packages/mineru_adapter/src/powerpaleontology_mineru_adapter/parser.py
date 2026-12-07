@@ -23,6 +23,7 @@ from __future__ import annotations
 
 # io.BytesIO 用于把 bytes 包装成文件对象，交给 zipfile 读取。
 import io
+import hashlib
 
 # json 用于读取可选的 layout/middle 结果。
 import json
@@ -98,6 +99,11 @@ _TEXT_KEYS = (
 
 # layout JSON 中可能出现的 bbox 字段。
 _BBOX_KEYS = ("bbox", "box", "region", "region_bbox")
+
+_TEXT_BLOCK_TYPES = {
+    "text",
+    "paragraph_title",
+}
 
 
 @dataclass(frozen=True)
@@ -194,6 +200,233 @@ def parse_mineru_zip(
         title=title,
         source_member=markdown_member,
         layout_payloads=layout_payloads,
+    )
+
+
+def parse_mineru_middle_json(
+    payload: dict[str, Any],
+    source_path: str | Path | None = None,
+    title: str | None = None,
+    document_id: str | None = None,
+) -> ParsedDocument:
+    """Parse a local MinerU ``middle_json`` payload into ``ParsedDocument``.
+
+    This path deliberately does not rebuild Markdown and then look for a
+    matching layout block.  Each source JSON block is used in source order,
+    so repeated texts keep their own page and bbox provenance.
+    """
+
+    pages_payload = payload.get("pages")
+    if not isinstance(pages_payload, list) or not pages_payload:
+        raise MinerUResultError("MinerU middle JSON has no pages")
+
+    layout_pages = _pages_from_docvortex_layout(payload)
+    block_document_id = (
+        document_id if document_id is not None else _source_document_id(source_path)
+    )
+    blocks: list[Block] = []
+    inferred_title: str | None = None
+    current_section: str | None = None
+    block_counter = 1
+
+    for page_payload in pages_payload:
+        if not isinstance(page_payload, dict):
+            continue
+        raw_page_no = page_payload.get("page_idx")
+        if not isinstance(raw_page_no, int) or raw_page_no < 0:
+            raise MinerUResultError(
+                "MinerU middle JSON page has an invalid page_idx"
+            )
+        page_no = raw_page_no + 1
+
+        page_blocks = page_payload.get("blocks")
+        if not isinstance(page_blocks, list):
+            continue
+
+        for block_payload in page_blocks:
+            if not isinstance(block_payload, dict):
+                continue
+
+            block_type = block_payload.get("type")
+            if block_type not in _TEXT_BLOCK_TYPES:
+                if (
+                    block_type == "doc_title"
+                    and inferred_title is None
+                    and title is None
+                ):
+                    candidate_title = _text_from_block_payload(block_payload)
+                    if candidate_title:
+                        inferred_title = candidate_title
+                continue
+
+            text = _text_from_block_payload(block_payload)
+            if not text:
+                continue
+
+            normalized_bbox = _bbox_from_docvortex_block(
+                block_payload=block_payload,
+                page_no=page_no,
+                layout_pages=layout_pages,
+            )
+
+            if block_type == "paragraph_title":
+                internal_block_type = "heading"
+                current_section = text
+            else:
+                internal_block_type = "text"
+
+            block = Block(
+                block_id=(
+                    f"{block_document_id}-page-{page_no}-block-"
+                    f"{block_counter:04d}"
+                ),
+                page_no=page_no,
+                text=text,
+                block_type=internal_block_type,
+                section=current_section,
+                bbox=normalized_bbox,
+                metadata={
+                    "parser": "mineru",
+                    "parser_strategy": "middle_json_v1",
+                    "source_page_idx": raw_page_no,
+                    "source_block_index": block_payload.get("index"),
+                },
+            )
+            blocks.append(block)
+            block_counter += 1
+
+    if not blocks:
+        raise MinerUResultError("MinerU middle JSON contains no usable text blocks")
+
+    if title is not None:
+        final_title = title
+    elif inferred_title is not None:
+        final_title = inferred_title
+    else:
+        final_title = _infer_title(blocks)
+
+    normalized_source_path = str(source_path) if source_path is not None else ""
+    return ParsedDocument(
+        document_id=block_document_id,
+        source_path=normalized_source_path,
+        title=final_title,
+        pages=layout_pages,
+        blocks=blocks,
+    )
+
+
+def parse_mineru_middle_json_file(
+    json_path: Path,
+    title: str | None = None,
+    document_id: str | None = None,
+) -> ParsedDocument:
+    """Parse a MinerU ``middle_json`` file produced by ``mineru-kit parse``."""
+
+    if not json_path.is_file():
+        raise FileNotFoundError(f"MinerU middle JSON does not exist: {json_path}")
+
+    try:
+        payload = json.loads(json_path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise MinerUResultError(
+            "MinerU middle JSON is not valid UTF-8 JSON"
+        ) from error
+
+    if not isinstance(payload, dict):
+        raise MinerUResultError("MinerU middle JSON root must be an object")
+
+    return parse_mineru_middle_json(
+        payload=payload,
+        source_path=json_path,
+        title=title,
+        document_id=document_id,
+    )
+
+
+def _source_document_id(source_path: str | Path | None) -> str:
+    if source_path is None:
+        return hashlib.sha256(b"").hexdigest()
+    path = Path(source_path)
+    try:
+        content = path.read_bytes()
+    except OSError:
+        content = str(path).encode("utf-8")
+    return hashlib.sha256(content).hexdigest()
+
+
+def _text_from_block_payload(block_payload: dict[str, Any]) -> str:
+    content = block_payload.get("content")
+    if not isinstance(content, list):
+        return ""
+
+    text_parts = [
+        item.get("content")
+        for item in content
+        if isinstance(item, dict)
+        and item.get("type") == "text"
+        and isinstance(item.get("content"), str)
+    ]
+    return "\n".join(part.strip() for part in text_parts if part.strip())
+
+
+def _pages_from_docvortex_layout(payload: dict[str, Any]) -> list[Page]:
+    extensions = payload.get("extensions")
+    if not isinstance(extensions, dict):
+        return []
+    layout = extensions.get("docvortex_layout")
+    if not isinstance(layout, dict):
+        return []
+    pages_payload = layout.get("pages")
+    if not isinstance(pages_payload, list):
+        return []
+
+    pages_by_idx: dict[int, Page] = {}
+    for page_payload in pages_payload:
+        if not isinstance(page_payload, dict):
+            continue
+        raw_page_idx = page_payload.get("page_idx")
+        width = _positive_number(page_payload.get("width_pt"))
+        height = _positive_number(page_payload.get("height_pt"))
+        if not isinstance(raw_page_idx, int) or raw_page_idx < 0:
+            continue
+        if width is None or height is None:
+            continue
+        pages_by_idx[raw_page_idx] = Page(
+            page_no=raw_page_idx + 1,
+            width=width,
+            height=height,
+        )
+    return sorted(pages_by_idx.values(), key=lambda page: page.page_no)
+
+
+def _bbox_from_docvortex_block(
+    *,
+    block_payload: dict[str, Any],
+    page_no: int,
+    layout_pages: list[Page],
+) -> BBox | None:
+    raw_bbox = block_payload.get("bbox")
+    if not isinstance(raw_bbox, (list, tuple)) or len(raw_bbox) != 4:
+        return None
+
+    x0, y0, x1, y1 = (
+        _finite_number(value) for value in raw_bbox
+    )
+    if None in (x0, y0, x1, y1):
+        return None
+
+    page = next(
+        (candidate for candidate in layout_pages if candidate.page_no == page_no),
+        None,
+    )
+    if page is None or page.width is None or page.height is None:
+        return None
+
+    return BBox(
+        x0=float(x0) * page.width,
+        x1=float(x1) * page.width,
+        y0=float(y0) * page.height,
+        y1=float(y1) * page.height,
     )
 
 

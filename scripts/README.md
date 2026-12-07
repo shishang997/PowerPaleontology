@@ -3,7 +3,13 @@
 Run the Gemini recognition channel first:
 
 ```powershell
+python scripts/channel_01_gemini_recognition.py --json data/6.json --debug
+
+The legacy PDF upload workflow remains available:
+
+```powershell
 python scripts/channel_01_gemini_recognition.py --pdf data/6.pdf --debug
+```
 ```
 
 Then run the GeoGPT rerank and field-fill channel:
